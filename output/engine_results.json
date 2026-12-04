@@ -1,0 +1,2209 @@
+{
+  "two_player_after": {
+    "key": "two_player_after",
+    "title": "双人局·相邻期限条约与提前解约（截止后送达）",
+    "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+    "balances": {
+      "A": {
+        "cloth": 0,
+        "silk": 1,
+        "grain": 2
+      },
+      "B": {
+        "grain": 0,
+        "chip": 1,
+        "cloth": 2
+      }
+    },
+    "records": [
+      {
+        "id": "REC-0001",
+        "seq": 1,
+        "kind": "sign",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T09:05:00+08:00",
+        "title": "甲方·林砚 签署《晨约·布匹换粮食（生效期限 P1）》交换条件",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T1",
+        "signature_player": "A",
+        "record_digest": "sha256:3b0bc3519a8a8f3d2a1e9f0a5afe401a66e879310333d013acf6d86831623962"
+      },
+      {
+        "id": "REC-0002",
+        "seq": 2,
+        "kind": "sign",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T09:06:00+08:00",
+        "title": "乙方·周珩 签署《晨约·布匹换粮食（生效期限 P1）》交换条件",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T1",
+        "signature_player": "B",
+        "record_digest": "sha256:4cc5564449a92bedd15bc17e0825abb0fb61ce4b1a9a233ebd35ce0046c5587e"
+      },
+      {
+        "id": "REC-0003",
+        "seq": 3,
+        "kind": "commit",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T09:06:00+08:00",
+        "title": "《晨约·布匹换粮食（生效期限 P1）》获双方共同承诺，合同成立并进入可履行状态",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T1",
+        "signers": [
+          {
+            "player": "A",
+            "time": "2026-12-04T09:05:00+08:00"
+          },
+          {
+            "player": "B",
+            "time": "2026-12-04T09:06:00+08:00"
+          }
+        ],
+        "record_digest": "sha256:67d69e11cbc2e979f0f941e3327728d6f53d10362dd964e6f2565b22a1b589c8"
+      },
+      {
+        "id": "REC-0004",
+        "seq": 4,
+        "kind": "sign",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T09:07:00+08:00",
+        "title": "甲方·林砚 签署《午约·丝绸换筹码（相邻生效期限 P2）》交换条件",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T2",
+        "signature_player": "A",
+        "record_digest": "sha256:6f45a684072e7b240aaa787e60eaa55b60025dd08500b48fbd73f5d546c2737b"
+      },
+      {
+        "id": "REC-0005",
+        "seq": 5,
+        "kind": "sign",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T09:08:00+08:00",
+        "title": "乙方·周珩 签署《午约·丝绸换筹码（相邻生效期限 P2）》交换条件",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T2",
+        "signature_player": "B",
+        "record_digest": "sha256:e4393b913dd17ce0132320db9b04c7135c9dd3651860d62fb587ac68e3865451"
+      },
+      {
+        "id": "REC-0006",
+        "seq": 6,
+        "kind": "commit",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T09:08:00+08:00",
+        "title": "《午约·丝绸换筹码（相邻生效期限 P2）》获双方共同承诺，合同成立并进入可履行状态",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T2",
+        "signers": [
+          {
+            "player": "A",
+            "time": "2026-12-04T09:07:00+08:00"
+          },
+          {
+            "player": "B",
+            "time": "2026-12-04T09:08:00+08:00"
+          }
+        ],
+        "record_digest": "sha256:0fcb67f4709f96d53fe0cc7c9568f3f285413450700c903a4557b8fef470eeaa"
+      },
+      {
+        "id": "REC-0007",
+        "seq": 7,
+        "kind": "termination_notice",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T09:35:00+08:00",
+        "title": "甲方·林砚 就《晨约·布匹换粮食（生效期限 P1）》送达提前解约通知",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T1",
+        "notice_id": "NTC-001",
+        "resolved_settlement": "S2",
+        "clause_id": "EC-2P-01",
+        "resolution": "按条款 EC-2P-01：该通知影响结算 S2",
+        "record_digest": "sha256:69a4ba9223427814d02260c2b880cb5648f9a3ed865f9a3c42cb2d130cb8ad37"
+      },
+      {
+        "id": "REC-0008",
+        "seq": 8,
+        "kind": "settlement",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T09:40:00+08:00",
+        "title": "结算 S1 开始：按已共同承诺的交换条件履行",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "settlement_id": "S1",
+        "status": "settling",
+        "record_digest": "sha256:3acd032ad85efa14565114aa6f6b1515e25dde3987bb3a140ca03c6534412f1b"
+      },
+      {
+        "id": "REC-0009",
+        "seq": 9,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T09:40:00+08:00",
+        "title": "甲方·林砚 交付 布匹×2 给 乙方·周珩",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T1",
+        "settlement_id": "S1",
+        "leg_id": "T1-L1",
+        "asset": "cloth",
+        "asset_name": "布匹",
+        "qty": 2,
+        "from_player": "A",
+        "to_player": "B",
+        "status": "delivered",
+        "record_digest": "sha256:4d8c7c7c14a0d2d330fe2fbfa8c61c6ae5262ba974cd64c2506186facf235936"
+      },
+      {
+        "id": "REC-0010",
+        "seq": 10,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T09:40:00+08:00",
+        "title": "乙方·周珩 交付 粮食×2 给 甲方·林砚",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T1",
+        "settlement_id": "S1",
+        "leg_id": "T1-L2",
+        "asset": "grain",
+        "asset_name": "粮食",
+        "qty": 2,
+        "from_player": "B",
+        "to_player": "A",
+        "status": "delivered",
+        "record_digest": "sha256:7bc32a3240019baee5b0e0f4c3b6a99ef6506d05b88e226c19a9d556d991b591"
+      },
+      {
+        "id": "REC-0011",
+        "seq": 11,
+        "kind": "settlement",
+        "round": 2,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T10:10:00+08:00",
+        "title": "结算 S2 按提前解约条款处理：解约在本次结算生效",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "settlement_id": "S2",
+        "status": "termination_settlement",
+        "notice_id": "NTC-001",
+        "record_digest": "sha256:1bac8f6ae9a13bdd71b7071966e1112c02eb3fc08a39d267b101a40b70bf1483"
+      },
+      {
+        "id": "REC-0012",
+        "seq": 12,
+        "kind": "termination",
+        "round": 2,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T10:10:00+08:00",
+        "title": "提前解约生效于 S2：《午约·丝绸换筹码（相邻生效期限 P2）》待履行交换条件取消，不发生交割",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T2",
+        "settlement_id": "S2",
+        "affected_settlement": "S2",
+        "notice_id": "NTC-001",
+        "transferred_qty": 0,
+        "record_digest": "sha256:09853f74d48408632ab2565620647ad5661255de9475eca1ae20abac6d2bb8b8"
+      }
+    ],
+    "breaches": [],
+    "notices": [
+      {
+        "id": "NTC-001",
+        "treaty_id": "T1",
+        "by": "A",
+        "time": "2026-12-04T09:35:00+08:00",
+        "resolved_settlement": "S2",
+        "rule": "first_settlement_with_cutoff_at_or_after_notice"
+      }
+    ],
+    "settlements": [
+      {
+        "id": "S1",
+        "period": "P1",
+        "cutoff_time": "2026-12-04T09:30:00+08:00",
+        "settle_time": "2026-12-04T09:40:00+08:00",
+        "status": "executed",
+        "treaty_ids": [
+          "T1"
+        ],
+        "delivered": [
+          {
+            "record_id": "REC-0009",
+            "settlement_id": "S1",
+            "treaty_id": "T1",
+            "leg_id": "T1-L1",
+            "asset": "cloth",
+            "asset_name": "布匹",
+            "qty": 2,
+            "from_player": "A",
+            "from_player_name": "甲方·林砚",
+            "to_player": "B",
+            "to_player_name": "乙方·周珩",
+            "owner_player": "A",
+            "public_time": "2026-12-04T09:40:00+08:00"
+          },
+          {
+            "record_id": "REC-0010",
+            "settlement_id": "S1",
+            "treaty_id": "T1",
+            "leg_id": "T1-L2",
+            "asset": "grain",
+            "asset_name": "粮食",
+            "qty": 2,
+            "from_player": "B",
+            "from_player_name": "乙方·周珩",
+            "to_player": "A",
+            "to_player_name": "甲方·林砚",
+            "owner_player": "B",
+            "public_time": "2026-12-04T09:40:00+08:00"
+          }
+        ],
+        "reclaims": [],
+        "breach_ids": []
+      },
+      {
+        "id": "S2",
+        "period": "P2",
+        "cutoff_time": "2026-12-04T10:00:00+08:00",
+        "settle_time": "2026-12-04T10:10:00+08:00",
+        "status": "termination_settlement",
+        "treaty_ids": [
+          "T2"
+        ],
+        "delivered": [],
+        "reclaims": [],
+        "breach_ids": []
+      }
+    ],
+    "reports": [
+      {
+        "settlement_id": "S1",
+        "period": "P1",
+        "status": "executed",
+        "settle_time": "2026-12-04T09:40:00+08:00",
+        "delivered": [
+          {
+            "record_id": "REC-0009",
+            "settlement_id": "S1",
+            "treaty_id": "T1",
+            "leg_id": "T1-L1",
+            "asset": "cloth",
+            "asset_name": "布匹",
+            "qty": 2,
+            "from_player": "A",
+            "from_player_name": "甲方·林砚",
+            "to_player": "B",
+            "to_player_name": "乙方·周珩",
+            "owner_player": "A",
+            "public_time": "2026-12-04T09:40:00+08:00"
+          },
+          {
+            "record_id": "REC-0010",
+            "settlement_id": "S1",
+            "treaty_id": "T1",
+            "leg_id": "T1-L2",
+            "asset": "grain",
+            "asset_name": "粮食",
+            "qty": 2,
+            "from_player": "B",
+            "from_player_name": "乙方·周珩",
+            "to_player": "A",
+            "to_player_name": "甲方·林砚",
+            "owner_player": "B",
+            "public_time": "2026-12-04T09:40:00+08:00"
+          }
+        ],
+        "reclaims": [],
+        "breach_ids": [],
+        "terminated": false
+      },
+      {
+        "settlement_id": "S2",
+        "period": "P2",
+        "status": "termination_settlement",
+        "settle_time": "2026-12-04T10:10:00+08:00",
+        "delivered": [],
+        "reclaims": [],
+        "breach_ids": [],
+        "terminated": true
+      }
+    ],
+    "reclaims": [],
+    "treaty_state": {
+      "T1": {
+        "signatures": {
+          "A": "2026-12-04T09:05:00+08:00",
+          "B": "2026-12-04T09:06:00+08:00"
+        },
+        "committed": true,
+        "committed_at": "2026-12-04T09:06:00+08:00",
+        "status": "executed"
+      },
+      "T2": {
+        "signatures": {
+          "A": "2026-12-04T09:07:00+08:00",
+          "B": "2026-12-04T09:08:00+08:00"
+        },
+        "committed": true,
+        "committed_at": "2026-12-04T09:08:00+08:00",
+        "status": "terminated"
+      }
+    },
+    "session_terminated_at": "S2",
+    "seq": 12
+  },
+  "two_player_before": {
+    "key": "two_player_before",
+    "title": "双人局·相邻期限条约与提前解约（截止前送达）",
+    "input_hash": "sha256:e925006ac8629371f0f6e2f8a6b7de4350661e9c9d95a7adfb7f504ea051aa93",
+    "balances": {
+      "A": {
+        "cloth": 2,
+        "silk": 1
+      },
+      "B": {
+        "grain": 2,
+        "chip": 1
+      }
+    },
+    "records": [
+      {
+        "id": "REC-0001",
+        "seq": 1,
+        "kind": "sign",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T09:05:00+08:00",
+        "title": "甲方·林砚 签署《晨约·布匹换粮食（生效期限 P1）》交换条件",
+        "input_hash": "sha256:e925006ac8629371f0f6e2f8a6b7de4350661e9c9d95a7adfb7f504ea051aa93",
+        "treaty_id": "T1",
+        "signature_player": "A",
+        "record_digest": "sha256:4325c054a6b61b8ad96bc9f235e7b0d13d2c286fa84a4e37de6222b46087e3db"
+      },
+      {
+        "id": "REC-0002",
+        "seq": 2,
+        "kind": "sign",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T09:06:00+08:00",
+        "title": "乙方·周珩 签署《晨约·布匹换粮食（生效期限 P1）》交换条件",
+        "input_hash": "sha256:e925006ac8629371f0f6e2f8a6b7de4350661e9c9d95a7adfb7f504ea051aa93",
+        "treaty_id": "T1",
+        "signature_player": "B",
+        "record_digest": "sha256:46fcf06c3cd6e0af834e4d58f52722bb19c817df1f6642e088ae0f34c011141c"
+      },
+      {
+        "id": "REC-0003",
+        "seq": 3,
+        "kind": "commit",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T09:06:00+08:00",
+        "title": "《晨约·布匹换粮食（生效期限 P1）》获双方共同承诺，合同成立并进入可履行状态",
+        "input_hash": "sha256:e925006ac8629371f0f6e2f8a6b7de4350661e9c9d95a7adfb7f504ea051aa93",
+        "treaty_id": "T1",
+        "signers": [
+          {
+            "player": "A",
+            "time": "2026-12-04T09:05:00+08:00"
+          },
+          {
+            "player": "B",
+            "time": "2026-12-04T09:06:00+08:00"
+          }
+        ],
+        "record_digest": "sha256:8b7ef1cbbb324587335454e686f9b7677bbea46b7da8a8c9450586f60965f5d0"
+      },
+      {
+        "id": "REC-0004",
+        "seq": 4,
+        "kind": "sign",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T09:07:00+08:00",
+        "title": "甲方·林砚 签署《午约·丝绸换筹码（相邻生效期限 P2）》交换条件",
+        "input_hash": "sha256:e925006ac8629371f0f6e2f8a6b7de4350661e9c9d95a7adfb7f504ea051aa93",
+        "treaty_id": "T2",
+        "signature_player": "A",
+        "record_digest": "sha256:585489712bd3240c186f16363a66f67c9238385884ec08c0fa61b539c682d44d"
+      },
+      {
+        "id": "REC-0005",
+        "seq": 5,
+        "kind": "sign",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T09:08:00+08:00",
+        "title": "乙方·周珩 签署《午约·丝绸换筹码（相邻生效期限 P2）》交换条件",
+        "input_hash": "sha256:e925006ac8629371f0f6e2f8a6b7de4350661e9c9d95a7adfb7f504ea051aa93",
+        "treaty_id": "T2",
+        "signature_player": "B",
+        "record_digest": "sha256:6c777e4a7f2d798e8b5a9434272688db5ed87a81e1d58e18ae22ed616222b4a4"
+      },
+      {
+        "id": "REC-0006",
+        "seq": 6,
+        "kind": "commit",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T09:08:00+08:00",
+        "title": "《午约·丝绸换筹码（相邻生效期限 P2）》获双方共同承诺，合同成立并进入可履行状态",
+        "input_hash": "sha256:e925006ac8629371f0f6e2f8a6b7de4350661e9c9d95a7adfb7f504ea051aa93",
+        "treaty_id": "T2",
+        "signers": [
+          {
+            "player": "A",
+            "time": "2026-12-04T09:07:00+08:00"
+          },
+          {
+            "player": "B",
+            "time": "2026-12-04T09:08:00+08:00"
+          }
+        ],
+        "record_digest": "sha256:e788ee14a5be1f2251be2094e9ad00a1ae05ec1b73a7064b2a011d504c26ff72"
+      },
+      {
+        "id": "REC-0007",
+        "seq": 7,
+        "kind": "termination_notice",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T09:20:00+08:00",
+        "title": "甲方·林砚 就《晨约·布匹换粮食（生效期限 P1）》送达提前解约通知",
+        "input_hash": "sha256:e925006ac8629371f0f6e2f8a6b7de4350661e9c9d95a7adfb7f504ea051aa93",
+        "treaty_id": "T1",
+        "notice_id": "NTC-001",
+        "resolved_settlement": "S1",
+        "clause_id": "EC-2P-01",
+        "resolution": "按条款 EC-2P-01：该通知影响结算 S1",
+        "record_digest": "sha256:ea24083e523fa4f5936d2f9d176f7a7950aa3d4ee4e3fb0485f73cda7ec5d961"
+      },
+      {
+        "id": "REC-0008",
+        "seq": 8,
+        "kind": "settlement",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T09:40:00+08:00",
+        "title": "结算 S1 按提前解约条款处理：解约在本次结算生效",
+        "input_hash": "sha256:e925006ac8629371f0f6e2f8a6b7de4350661e9c9d95a7adfb7f504ea051aa93",
+        "settlement_id": "S1",
+        "status": "termination_settlement",
+        "notice_id": "NTC-001",
+        "record_digest": "sha256:6966fffada048647d227ce7118308a547096a5e922d2d632de01285ee6ad0b3f"
+      },
+      {
+        "id": "REC-0009",
+        "seq": 9,
+        "kind": "termination",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T09:40:00+08:00",
+        "title": "提前解约生效于 S1：《晨约·布匹换粮食（生效期限 P1）》待履行交换条件取消，不发生交割",
+        "input_hash": "sha256:e925006ac8629371f0f6e2f8a6b7de4350661e9c9d95a7adfb7f504ea051aa93",
+        "treaty_id": "T1",
+        "settlement_id": "S1",
+        "affected_settlement": "S1",
+        "notice_id": "NTC-001",
+        "clause_id": "EC-2P-01",
+        "transferred_qty": 0,
+        "record_digest": "sha256:96fb3a965ea18b8c183bef04d87800e3d295b5645fc322e86a42026ab03e6810"
+      },
+      {
+        "id": "REC-0010",
+        "seq": 10,
+        "kind": "settlement",
+        "round": 2,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T10:10:00+08:00",
+        "title": "结算 S2 跳过：提前解约已在前序结算 S1 生效，本回合会话关闭",
+        "input_hash": "sha256:e925006ac8629371f0f6e2f8a6b7de4350661e9c9d95a7adfb7f504ea051aa93",
+        "settlement_id": "S2",
+        "status": "skipped_session_terminated",
+        "record_digest": "sha256:07ed495fa46220c687c8c7584201afe442168f86d53a6179398a0ee6b1de521b"
+      },
+      {
+        "id": "REC-0011",
+        "seq": 11,
+        "kind": "session_closed",
+        "round": 2,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T10:10:00+08:00",
+        "title": "《午约·丝绸换筹码（相邻生效期限 P2）》随会话关闭不再履行（零交割）",
+        "input_hash": "sha256:e925006ac8629371f0f6e2f8a6b7de4350661e9c9d95a7adfb7f504ea051aa93",
+        "treaty_id": "T2",
+        "settlement_id": "S2",
+        "record_digest": "sha256:150858a890db8d486913b9d14e7db75c4ecd18503428e9c11a894263e5e4cce4"
+      }
+    ],
+    "breaches": [],
+    "notices": [
+      {
+        "id": "NTC-001",
+        "treaty_id": "T1",
+        "by": "A",
+        "time": "2026-12-04T09:20:00+08:00",
+        "resolved_settlement": "S1",
+        "rule": "first_settlement_with_cutoff_at_or_after_notice"
+      }
+    ],
+    "settlements": [
+      {
+        "id": "S1",
+        "period": "P1",
+        "cutoff_time": "2026-12-04T09:30:00+08:00",
+        "settle_time": "2026-12-04T09:40:00+08:00",
+        "status": "termination_settlement",
+        "treaty_ids": [
+          "T1"
+        ],
+        "delivered": [],
+        "reclaims": [],
+        "breach_ids": []
+      },
+      {
+        "id": "S2",
+        "period": "P2",
+        "cutoff_time": "2026-12-04T10:00:00+08:00",
+        "settle_time": "2026-12-04T10:10:00+08:00",
+        "status": "skipped_session_terminated",
+        "treaty_ids": [
+          "T2"
+        ],
+        "delivered": [],
+        "reclaims": [],
+        "breach_ids": []
+      }
+    ],
+    "reports": [
+      {
+        "settlement_id": "S1",
+        "period": "P1",
+        "status": "termination_settlement",
+        "settle_time": "2026-12-04T09:40:00+08:00",
+        "delivered": [],
+        "reclaims": [],
+        "breach_ids": [],
+        "terminated": true
+      },
+      {
+        "settlement_id": "S2",
+        "period": "P2",
+        "status": "skipped_session_terminated",
+        "settle_time": "2026-12-04T10:10:00+08:00",
+        "delivered": [],
+        "reclaims": [],
+        "breach_ids": [],
+        "terminated": false
+      }
+    ],
+    "reclaims": [],
+    "treaty_state": {
+      "T1": {
+        "signatures": {
+          "A": "2026-12-04T09:05:00+08:00",
+          "B": "2026-12-04T09:06:00+08:00"
+        },
+        "committed": true,
+        "committed_at": "2026-12-04T09:06:00+08:00",
+        "status": "terminated"
+      },
+      "T2": {
+        "signatures": {
+          "A": "2026-12-04T09:07:00+08:00",
+          "B": "2026-12-04T09:08:00+08:00"
+        },
+        "committed": true,
+        "committed_at": "2026-12-04T09:08:00+08:00",
+        "status": "skipped_session_terminated"
+      }
+    },
+    "session_terminated_at": "S1",
+    "seq": 11
+  },
+  "ring_simultaneous": {
+    "key": "ring_simultaneous",
+    "title": "最小三环·多方同时清算（无负库存核对）",
+    "input_hash": "sha256:93a5ad1817bcba7b74bd090b2b4b7b8249e9856608f67a7ef3e1dbfec8222fb8",
+    "balances": {
+      "A": {
+        "silk": 0,
+        "chip": 0,
+        "grain": 2
+      },
+      "B": {
+        "grain": 0,
+        "chip": 0,
+        "cloth": 2
+      },
+      "C": {
+        "cloth": 0,
+        "chip": 0,
+        "silk": 2
+      },
+      "D": {
+        "chip": 0
+      },
+      "ESCROW_D": {
+        "chip": 2
+      }
+    },
+    "records": [
+      {
+        "id": "REC-0001",
+        "seq": 1,
+        "kind": "pledge",
+        "round": 1,
+        "owner_player": "D",
+        "owner_name": "丁方·苏离（第三方）",
+        "public_time": "2026-12-04T11:00:00+08:00",
+        "title": "第三方 丁方·苏离（第三方） 将抵押物 筹码×2 入交易环托管（ESCROW_D）",
+        "input_hash": "sha256:93a5ad1817bcba7b74bd090b2b4b7b8249e9856608f67a7ef3e1dbfec8222fb8",
+        "collateral_id": "COL1",
+        "asset": "chip",
+        "qty": 2,
+        "escrow": "ESCROW_D",
+        "original_owner": "D",
+        "conditional": true,
+        "record_digest": "sha256:ba8dc70cb2e49423801fa930b1ce2ca69ce96105d4e29d41c75e8181b8805369"
+      },
+      {
+        "id": "REC-0002",
+        "seq": 2,
+        "kind": "ring_detected",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "识别交易环 R1 最小环：RC1 → RC3 → RC2（环长 3）",
+        "input_hash": "sha256:93a5ad1817bcba7b74bd090b2b4b7b8249e9856608f67a7ef3e1dbfec8222fb8",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "cycle": [
+          "RC1",
+          "RC3",
+          "RC2"
+        ],
+        "ring_length": 3,
+        "record_digest": "sha256:dcfaeab9a86c144186b4067f52b7b91366ccb598848d79c18de7fecdeefb7516"
+      },
+      {
+        "id": "REC-0003",
+        "seq": 3,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[同时清算] 甲方·林砚 交割 筹码×2 → 乙方·周珩",
+        "input_hash": "sha256:93a5ad1817bcba7b74bd090b2b4b7b8249e9856608f67a7ef3e1dbfec8222fb8",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC1",
+        "leg_id": "RC1-L1",
+        "asset": "chip",
+        "asset_name": "筹码",
+        "qty": 2,
+        "from_player": "A",
+        "to_player": "B",
+        "status": "delivered",
+        "settlement_mode": "simultaneous",
+        "record_digest": "sha256:a0368dc7a95346df7be22ca1f331498aa67557ddbea400b172697fed0fd2a63a"
+      },
+      {
+        "id": "REC-0004",
+        "seq": 4,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[同时清算] 乙方·周珩 交割 粮食×2 → 甲方·林砚",
+        "input_hash": "sha256:93a5ad1817bcba7b74bd090b2b4b7b8249e9856608f67a7ef3e1dbfec8222fb8",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC1",
+        "leg_id": "RC1-L2",
+        "asset": "grain",
+        "asset_name": "粮食",
+        "qty": 2,
+        "from_player": "B",
+        "to_player": "A",
+        "status": "delivered",
+        "settlement_mode": "simultaneous",
+        "record_digest": "sha256:80822b2542c37aeeec9dedd11dbdcb9f4f961c42a6226bbe9ee87ca72304c1cf"
+      },
+      {
+        "id": "REC-0005",
+        "seq": 5,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "C",
+        "owner_name": "丙方·陈渡",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[同时清算] 丙方·陈渡 交割 筹码×2 → 甲方·林砚",
+        "input_hash": "sha256:93a5ad1817bcba7b74bd090b2b4b7b8249e9856608f67a7ef3e1dbfec8222fb8",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC3",
+        "leg_id": "RC3-L1",
+        "asset": "chip",
+        "asset_name": "筹码",
+        "qty": 2,
+        "from_player": "C",
+        "to_player": "A",
+        "status": "delivered",
+        "settlement_mode": "simultaneous",
+        "record_digest": "sha256:37e28f7a782344099c76e7de8731a9cf0f345968c5c94f173e85df17ca6f0242"
+      },
+      {
+        "id": "REC-0006",
+        "seq": 6,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[同时清算] 甲方·林砚 交割 丝绸×2 → 丙方·陈渡",
+        "input_hash": "sha256:93a5ad1817bcba7b74bd090b2b4b7b8249e9856608f67a7ef3e1dbfec8222fb8",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC3",
+        "leg_id": "RC3-L2",
+        "asset": "silk",
+        "asset_name": "丝绸",
+        "qty": 2,
+        "from_player": "A",
+        "to_player": "C",
+        "status": "delivered",
+        "settlement_mode": "simultaneous",
+        "record_digest": "sha256:19e4f910ec0504a4318590008ba60d6df9ac71956813b00fc036756aa58b9ca1"
+      },
+      {
+        "id": "REC-0007",
+        "seq": 7,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[同时清算] 乙方·周珩 交割 筹码×2 → 丙方·陈渡",
+        "input_hash": "sha256:93a5ad1817bcba7b74bd090b2b4b7b8249e9856608f67a7ef3e1dbfec8222fb8",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC2",
+        "leg_id": "RC2-L1",
+        "asset": "chip",
+        "asset_name": "筹码",
+        "qty": 2,
+        "from_player": "B",
+        "to_player": "C",
+        "status": "delivered",
+        "settlement_mode": "simultaneous",
+        "record_digest": "sha256:239d4792e8f235238eb0bf01a5d3dfd09017458d3de4683e37c07b485b81a56a"
+      },
+      {
+        "id": "REC-0008",
+        "seq": 8,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "C",
+        "owner_name": "丙方·陈渡",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[同时清算] 丙方·陈渡 交割 布匹×2 → 乙方·周珩",
+        "input_hash": "sha256:93a5ad1817bcba7b74bd090b2b4b7b8249e9856608f67a7ef3e1dbfec8222fb8",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC2",
+        "leg_id": "RC2-L2",
+        "asset": "cloth",
+        "asset_name": "布匹",
+        "qty": 2,
+        "from_player": "C",
+        "to_player": "B",
+        "status": "delivered",
+        "settlement_mode": "simultaneous",
+        "record_digest": "sha256:63e2f6f406ad51d003b0e7f4955f769dce3d17615c00c021dcec88ca24e7e551"
+      }
+    ],
+    "breaches": [],
+    "notices": [],
+    "settlements": [],
+    "reports": [
+      {
+        "ring_run_id": "RR-01",
+        "ring_id": "R1",
+        "mode": "simultaneous",
+        "cycle": [
+          "RC1",
+          "RC3",
+          "RC2"
+        ],
+        "round": 1,
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "inventory_check": {
+          "ring_cycle": [
+            "RC1",
+            "RC3",
+            "RC2"
+          ],
+          "minimal_length": 3,
+          "total_legs": 6,
+          "batch_feasible": true,
+          "batch_error": null,
+          "netting": {
+            "chip": {
+              "net_positions": {
+                "A": 0,
+                "B": 0,
+                "C": 0
+              },
+              "cycles": [
+                [
+                  "A",
+                  "B",
+                  "C"
+                ]
+              ],
+              "offset_per_cycle": [
+                2
+              ],
+              "residual_count": 0
+            },
+            "grain": {
+              "net_positions": {
+                "B": -2,
+                "A": 2
+              },
+              "cycles": [],
+              "offset_per_cycle": [],
+              "residual_count": 0
+            },
+            "silk": {
+              "net_positions": {
+                "A": -2,
+                "C": 2
+              },
+              "cycles": [],
+              "offset_per_cycle": [],
+              "residual_count": 0
+            },
+            "cloth": {
+              "net_positions": {
+                "C": -2,
+                "B": 2
+              },
+              "cycles": [],
+              "offset_per_cycle": [],
+              "residual_count": 0
+            }
+          },
+          "strict_replay_passed": true,
+          "strict_replay_deadlocked": false,
+          "negative_steps": 0,
+          "executed_steps": 3,
+          "final_balances_non_negative": true,
+          "passed": true,
+          "note": "同时清算以整批原子方式入账并通过净头寸校验；最小环的循环流可净额抵消，残余腿严格回放全程无负库存。"
+        },
+        "delivered": [
+          {
+            "record_id": "REC-0003",
+            "ring_id": "R1",
+            "ring_run_id": "RR-01",
+            "contract_id": "RC1",
+            "leg_id": "RC1-L1",
+            "asset": "chip",
+            "asset_name": "筹码",
+            "qty": 2,
+            "from_player": "A",
+            "from_player_name": "甲方·林砚",
+            "to_player": "B",
+            "to_player_name": "乙方·周珩",
+            "owner_player": "A",
+            "public_time": "2026-12-04T11:05:00+08:00"
+          },
+          {
+            "record_id": "REC-0004",
+            "ring_id": "R1",
+            "ring_run_id": "RR-01",
+            "contract_id": "RC1",
+            "leg_id": "RC1-L2",
+            "asset": "grain",
+            "asset_name": "粮食",
+            "qty": 2,
+            "from_player": "B",
+            "from_player_name": "乙方·周珩",
+            "to_player": "A",
+            "to_player_name": "甲方·林砚",
+            "owner_player": "B",
+            "public_time": "2026-12-04T11:05:00+08:00"
+          },
+          {
+            "record_id": "REC-0005",
+            "ring_id": "R1",
+            "ring_run_id": "RR-01",
+            "contract_id": "RC3",
+            "leg_id": "RC3-L1",
+            "asset": "chip",
+            "asset_name": "筹码",
+            "qty": 2,
+            "from_player": "C",
+            "from_player_name": "丙方·陈渡",
+            "to_player": "A",
+            "to_player_name": "甲方·林砚",
+            "owner_player": "C",
+            "public_time": "2026-12-04T11:05:00+08:00"
+          },
+          {
+            "record_id": "REC-0006",
+            "ring_id": "R1",
+            "ring_run_id": "RR-01",
+            "contract_id": "RC3",
+            "leg_id": "RC3-L2",
+            "asset": "silk",
+            "asset_name": "丝绸",
+            "qty": 2,
+            "from_player": "A",
+            "from_player_name": "甲方·林砚",
+            "to_player": "C",
+            "to_player_name": "丙方·陈渡",
+            "owner_player": "A",
+            "public_time": "2026-12-04T11:05:00+08:00"
+          },
+          {
+            "record_id": "REC-0007",
+            "ring_id": "R1",
+            "ring_run_id": "RR-01",
+            "contract_id": "RC2",
+            "leg_id": "RC2-L1",
+            "asset": "chip",
+            "asset_name": "筹码",
+            "qty": 2,
+            "from_player": "B",
+            "from_player_name": "乙方·周珩",
+            "to_player": "C",
+            "to_player_name": "丙方·陈渡",
+            "owner_player": "B",
+            "public_time": "2026-12-04T11:05:00+08:00"
+          },
+          {
+            "record_id": "REC-0008",
+            "ring_id": "R1",
+            "ring_run_id": "RR-01",
+            "contract_id": "RC2",
+            "leg_id": "RC2-L2",
+            "asset": "cloth",
+            "asset_name": "布匹",
+            "qty": 2,
+            "from_player": "C",
+            "from_player_name": "丙方·陈渡",
+            "to_player": "B",
+            "to_player_name": "乙方·周珩",
+            "owner_player": "C",
+            "public_time": "2026-12-04T11:05:00+08:00"
+          }
+        ],
+        "reclaims": [],
+        "rollbacks": [],
+        "failed_contracts": [],
+        "status": "settled_simultaneous",
+        "breach_ids": []
+      }
+    ],
+    "reclaims": [],
+    "treaty_state": {},
+    "session_terminated_at": null,
+    "seq": 8
+  },
+  "ring_split_collateral": {
+    "key": "ring_split_collateral",
+    "title": "最小三环·拆约返还与第三方抵押物撤回",
+    "input_hash": "sha256:6733a123194fb50aaee25c5fc29da4fa8210afe614ee492faec415d1372a6f92",
+    "balances": {
+      "A": {
+        "silk": 0,
+        "chip": 0,
+        "grain": 2
+      },
+      "B": {
+        "grain": 0,
+        "chip": 0,
+        "cloth": 2
+      },
+      "C": {
+        "cloth": 0,
+        "chip": 0,
+        "silk": 2
+      },
+      "D": {
+        "chip": 2
+      },
+      "ESCROW_D": {
+        "chip": 0
+      }
+    },
+    "records": [
+      {
+        "id": "REC-0001",
+        "seq": 1,
+        "kind": "pledge",
+        "round": 1,
+        "owner_player": "D",
+        "owner_name": "丁方·苏离（第三方）",
+        "public_time": "2026-12-04T11:00:00+08:00",
+        "title": "第三方 丁方·苏离（第三方） 将抵押物 筹码×2 入交易环托管（ESCROW_D）",
+        "input_hash": "sha256:6733a123194fb50aaee25c5fc29da4fa8210afe614ee492faec415d1372a6f92",
+        "collateral_id": "COL1",
+        "asset": "chip",
+        "qty": 2,
+        "escrow": "ESCROW_D",
+        "original_owner": "D",
+        "conditional": true,
+        "record_digest": "sha256:ee5095a590fda5492d897886c63d01862fdd2d9a828116e5e3c62f408b92bf72"
+      },
+      {
+        "id": "REC-0002",
+        "seq": 2,
+        "kind": "ring_detected",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "识别交易环 R1 最小环：RC1 → RC3 → RC2（环长 3）",
+        "input_hash": "sha256:6733a123194fb50aaee25c5fc29da4fa8210afe614ee492faec415d1372a6f92",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "cycle": [
+          "RC1",
+          "RC3",
+          "RC2"
+        ],
+        "ring_length": 3,
+        "record_digest": "sha256:318aaa9d71c203cd7d58c00d5a30be70646df9b4bc715e2269b2ad379e9a275e"
+      },
+      {
+        "id": "REC-0003",
+        "seq": 3,
+        "kind": "bridge_funding",
+        "round": 1,
+        "owner_player": "D",
+        "owner_name": "丁方·苏离（第三方）",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "以第三方 丁方·苏离（第三方） 的抵押 筹码×2 桥接出资给 甲方·林砚（环内周转，须归还）",
+        "input_hash": "sha256:6733a123194fb50aaee25c5fc29da4fa8210afe614ee492faec415d1372a6f92",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC1",
+        "asset": "chip",
+        "qty": 2,
+        "from_player": "ESCROW_D",
+        "to_player": "A",
+        "original_owner": "D",
+        "conditional": true,
+        "record_digest": "sha256:3bc586f1c4b34f0c9c6031433ca04bec1105ff604ccea6d34c3f082e0b68da7f"
+      },
+      {
+        "id": "REC-0004",
+        "seq": 4,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[拆约履行·RC1] 甲方·林砚 交割 筹码×2 → 乙方·周珩",
+        "input_hash": "sha256:6733a123194fb50aaee25c5fc29da4fa8210afe614ee492faec415d1372a6f92",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC1",
+        "leg_id": "RC1-L1",
+        "asset": "chip",
+        "asset_name": "筹码",
+        "qty": 2,
+        "from_player": "A",
+        "to_player": "B",
+        "status": "delivered",
+        "settlement_mode": "split_return",
+        "record_digest": "sha256:c39892616293ddd3ef1c6e5f8896998e2efa6c734b32f8cd317edca8a377ac11"
+      },
+      {
+        "id": "REC-0005",
+        "seq": 5,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[拆约履行·RC1] 乙方·周珩 交割 粮食×2 → 甲方·林砚",
+        "input_hash": "sha256:6733a123194fb50aaee25c5fc29da4fa8210afe614ee492faec415d1372a6f92",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC1",
+        "leg_id": "RC1-L2",
+        "asset": "grain",
+        "asset_name": "粮食",
+        "qty": 2,
+        "from_player": "B",
+        "to_player": "A",
+        "status": "delivered",
+        "settlement_mode": "split_return",
+        "record_digest": "sha256:468d9753d98077377b1c7023d5b3ed50afae0fd91cfd4ffe3d840584c6b95580"
+      },
+      {
+        "id": "REC-0006",
+        "seq": 6,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[拆约履行·RC2] 乙方·周珩 交割 筹码×2 → 丙方·陈渡",
+        "input_hash": "sha256:6733a123194fb50aaee25c5fc29da4fa8210afe614ee492faec415d1372a6f92",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC2",
+        "leg_id": "RC2-L1",
+        "asset": "chip",
+        "asset_name": "筹码",
+        "qty": 2,
+        "from_player": "B",
+        "to_player": "C",
+        "status": "delivered",
+        "settlement_mode": "split_return",
+        "record_digest": "sha256:f45b8d45480cd7bb59822c543ea7359d2922725378fdc54b3f0d9664d00f6f6d"
+      },
+      {
+        "id": "REC-0007",
+        "seq": 7,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "C",
+        "owner_name": "丙方·陈渡",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[拆约履行·RC2] 丙方·陈渡 交割 布匹×2 → 乙方·周珩",
+        "input_hash": "sha256:6733a123194fb50aaee25c5fc29da4fa8210afe614ee492faec415d1372a6f92",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC2",
+        "leg_id": "RC2-L2",
+        "asset": "cloth",
+        "asset_name": "布匹",
+        "qty": 2,
+        "from_player": "C",
+        "to_player": "B",
+        "status": "delivered",
+        "settlement_mode": "split_return",
+        "record_digest": "sha256:c6e4802f3d9cdf6033ac59fe4be146f865ed075f5afb7d01e665998088be7bca"
+      },
+      {
+        "id": "REC-0008",
+        "seq": 8,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "C",
+        "owner_name": "丙方·陈渡",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[拆约履行·RC3] 丙方·陈渡 交割 筹码×2 → 甲方·林砚",
+        "input_hash": "sha256:6733a123194fb50aaee25c5fc29da4fa8210afe614ee492faec415d1372a6f92",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC3",
+        "leg_id": "RC3-L1",
+        "asset": "chip",
+        "asset_name": "筹码",
+        "qty": 2,
+        "from_player": "C",
+        "to_player": "A",
+        "status": "delivered",
+        "settlement_mode": "split_return",
+        "record_digest": "sha256:89c590901bb5b8dfae04a701af48da108f7f8b8f784eed31899ac4f4590ffac3"
+      },
+      {
+        "id": "REC-0009",
+        "seq": 9,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[拆约履行·RC3] 甲方·林砚 交割 丝绸×2 → 丙方·陈渡",
+        "input_hash": "sha256:6733a123194fb50aaee25c5fc29da4fa8210afe614ee492faec415d1372a6f92",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC3",
+        "leg_id": "RC3-L2",
+        "asset": "silk",
+        "asset_name": "丝绸",
+        "qty": 2,
+        "from_player": "A",
+        "to_player": "C",
+        "status": "delivered",
+        "settlement_mode": "split_return",
+        "record_digest": "sha256:3b8bf2e619e7b486a7196fbec1b56619fc9f8cbda4e11a658302952875a156a7"
+      },
+      {
+        "id": "REC-0010",
+        "seq": 10,
+        "kind": "bridge_repay",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "环内回款到位，甲方·林砚 偿还抵押桥接 筹码×2 回托管账户",
+        "input_hash": "sha256:6733a123194fb50aaee25c5fc29da4fa8210afe614ee492faec415d1372a6f92",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "asset": "chip",
+        "qty": 2,
+        "from_player": "A",
+        "to_player": "ESCROW_D",
+        "original_owner": "D",
+        "record_digest": "sha256:200627f14965591a382aa647e79879bf32ae40533cb95127813f897fbd876565"
+      },
+      {
+        "id": "REC-0011",
+        "seq": 11,
+        "kind": "withdraw_collateral",
+        "round": 1,
+        "owner_player": "D",
+        "owner_name": "丁方·苏离（第三方）",
+        "public_time": "2026-12-04T11:10:00+08:00",
+        "title": "第三方 丁方·苏离（第三方） 撤回交易环中的抵押物：筹码×2 由原主收回",
+        "input_hash": "sha256:6733a123194fb50aaee25c5fc29da4fa8210afe614ee492faec415d1372a6f92",
+        "collateral_id": "COL1",
+        "asset": "chip",
+        "qty": 2,
+        "escrow": "ESCROW_D",
+        "original_owner": "D",
+        "record_digest": "sha256:fbaad466797e3b98eac0bc369cff1eee070ba187812b7cb67ba36cdfdf4fc703"
+      }
+    ],
+    "breaches": [],
+    "notices": [],
+    "settlements": [],
+    "reports": [
+      {
+        "ring_run_id": "RR-01",
+        "ring_id": "R1",
+        "mode": "split_return",
+        "cycle": [
+          "RC1",
+          "RC3",
+          "RC2"
+        ],
+        "round": 1,
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "order": [
+          "RC1",
+          "RC2",
+          "RC3"
+        ],
+        "bridge_enabled": true,
+        "delivered": [
+          {
+            "record_id": "REC-0004",
+            "ring_id": "R1",
+            "ring_run_id": "RR-01",
+            "contract_id": "RC1",
+            "leg_id": "RC1-L1",
+            "asset": "chip",
+            "asset_name": "筹码",
+            "qty": 2,
+            "from_player": "A",
+            "from_player_name": "甲方·林砚",
+            "to_player": "B",
+            "to_player_name": "乙方·周珩",
+            "owner_player": "A",
+            "public_time": "2026-12-04T11:05:00+08:00"
+          },
+          {
+            "record_id": "REC-0005",
+            "ring_id": "R1",
+            "ring_run_id": "RR-01",
+            "contract_id": "RC1",
+            "leg_id": "RC1-L2",
+            "asset": "grain",
+            "asset_name": "粮食",
+            "qty": 2,
+            "from_player": "B",
+            "from_player_name": "乙方·周珩",
+            "to_player": "A",
+            "to_player_name": "甲方·林砚",
+            "owner_player": "B",
+            "public_time": "2026-12-04T11:05:00+08:00"
+          },
+          {
+            "record_id": "REC-0006",
+            "ring_id": "R1",
+            "ring_run_id": "RR-01",
+            "contract_id": "RC2",
+            "leg_id": "RC2-L1",
+            "asset": "chip",
+            "asset_name": "筹码",
+            "qty": 2,
+            "from_player": "B",
+            "from_player_name": "乙方·周珩",
+            "to_player": "C",
+            "to_player_name": "丙方·陈渡",
+            "owner_player": "B",
+            "public_time": "2026-12-04T11:05:00+08:00"
+          },
+          {
+            "record_id": "REC-0007",
+            "ring_id": "R1",
+            "ring_run_id": "RR-01",
+            "contract_id": "RC2",
+            "leg_id": "RC2-L2",
+            "asset": "cloth",
+            "asset_name": "布匹",
+            "qty": 2,
+            "from_player": "C",
+            "from_player_name": "丙方·陈渡",
+            "to_player": "B",
+            "to_player_name": "乙方·周珩",
+            "owner_player": "C",
+            "public_time": "2026-12-04T11:05:00+08:00"
+          },
+          {
+            "record_id": "REC-0008",
+            "ring_id": "R1",
+            "ring_run_id": "RR-01",
+            "contract_id": "RC3",
+            "leg_id": "RC3-L1",
+            "asset": "chip",
+            "asset_name": "筹码",
+            "qty": 2,
+            "from_player": "C",
+            "from_player_name": "丙方·陈渡",
+            "to_player": "A",
+            "to_player_name": "甲方·林砚",
+            "owner_player": "C",
+            "public_time": "2026-12-04T11:05:00+08:00"
+          },
+          {
+            "record_id": "REC-0009",
+            "ring_id": "R1",
+            "ring_run_id": "RR-01",
+            "contract_id": "RC3",
+            "leg_id": "RC3-L2",
+            "asset": "silk",
+            "asset_name": "丝绸",
+            "qty": 2,
+            "from_player": "A",
+            "from_player_name": "甲方·林砚",
+            "to_player": "C",
+            "to_player_name": "丙方·陈渡",
+            "owner_player": "A",
+            "public_time": "2026-12-04T11:05:00+08:00"
+          }
+        ],
+        "reclaims": [],
+        "rollbacks": [],
+        "failed_contracts": [],
+        "breach_ids": [],
+        "negative_steps": 0,
+        "status": "settled_split_return"
+      }
+    ],
+    "reclaims": [
+      {
+        "id": "RCL-001",
+        "public_time": "2026-12-04T11:10:00+08:00",
+        "asset": "chip",
+        "asset_name": "筹码",
+        "qty": 2,
+        "original_owner": "D",
+        "original_owner_name": "丁方·苏离（第三方）",
+        "current_holder": "D",
+        "reason": "第三方撤回交易环抵押物，筹码/资产必须由原主收回",
+        "related_record_id": "REC-0011",
+        "source": "collateral_withdrawal"
+      }
+    ],
+    "treaty_state": {},
+    "session_terminated_at": null,
+    "seq": 11
+  },
+  "ring_split_deadlock": {
+    "key": "ring_split_deadlock",
+    "title": "最小三环·拆约顺序循环死锁对照",
+    "input_hash": "sha256:7a1e4f43969e92af37f6deae46e2261b4d0da5e0d7851b5723ad574775435862",
+    "balances": {
+      "A": {
+        "silk": 2
+      },
+      "B": {
+        "grain": 2
+      },
+      "C": {
+        "cloth": 2
+      },
+      "D": {
+        "chip": 0
+      },
+      "ESCROW_D": {
+        "chip": 2
+      }
+    },
+    "records": [
+      {
+        "id": "REC-0001",
+        "seq": 1,
+        "kind": "pledge",
+        "round": 1,
+        "owner_player": "D",
+        "owner_name": "丁方·苏离（第三方）",
+        "public_time": "2026-12-04T11:00:00+08:00",
+        "title": "第三方 丁方·苏离（第三方） 将抵押物 筹码×2 入交易环托管（ESCROW_D）",
+        "input_hash": "sha256:7a1e4f43969e92af37f6deae46e2261b4d0da5e0d7851b5723ad574775435862",
+        "collateral_id": "COL1",
+        "asset": "chip",
+        "qty": 2,
+        "escrow": "ESCROW_D",
+        "original_owner": "D",
+        "conditional": true,
+        "record_digest": "sha256:f5853d4a6f352fccb73c10eeb2d2a5dbe058472d63fb7036f43c4e755752d6a4"
+      },
+      {
+        "id": "REC-0002",
+        "seq": 2,
+        "kind": "ring_detected",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "识别交易环 R1 最小环：RC1 → RC3 → RC2（环长 3）",
+        "input_hash": "sha256:7a1e4f43969e92af37f6deae46e2261b4d0da5e0d7851b5723ad574775435862",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "cycle": [
+          "RC1",
+          "RC3",
+          "RC2"
+        ],
+        "ring_length": 3,
+        "record_digest": "sha256:551c632e79a7477a222805f41878e1d4a624a55ac0764eeffbacfdf890864131"
+      },
+      {
+        "id": "REC-0003",
+        "seq": 3,
+        "kind": "deadlock",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "拆约返还按顺序 ['RC1', 'RC2', 'RC3'] 履行到 RC1 时无资源可启动：依赖环 ['RC1', 'RC3', 'RC2'] 没有天然起点，严格逐笔台账会卡住；多方同时清算可整环原子解开。本合同零转移。",
+        "input_hash": "sha256:7a1e4f43969e92af37f6deae46e2261b4d0da5e0d7851b5723ad574775435862",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC1",
+        "cycle": [
+          "RC1",
+          "RC3",
+          "RC2"
+        ],
+        "record_digest": "sha256:bdec941846114c71c05c9031f1758e512419f1e703c8a8c8546f19891562f411"
+      }
+    ],
+    "breaches": [],
+    "notices": [],
+    "settlements": [],
+    "reports": [
+      {
+        "ring_run_id": "RR-01",
+        "ring_id": "R1",
+        "mode": "split_return",
+        "cycle": [
+          "RC1",
+          "RC3",
+          "RC2"
+        ],
+        "round": 1,
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "order": [
+          "RC1",
+          "RC2",
+          "RC3"
+        ],
+        "bridge_enabled": false,
+        "delivered": [],
+        "reclaims": [],
+        "rollbacks": [],
+        "failed_contracts": [
+          {
+            "contract_id": "RC1",
+            "owner_player": "A",
+            "shortfall": {
+              "owner": "A",
+              "asset": "chip",
+              "required": 2,
+              "available": 0,
+              "missing": 2
+            },
+            "transferred_qty": 0,
+            "transferred_legs": 0,
+            "rule": "失败合同不转移半份资源：缺货腿导致整约原子失败",
+            "kind": "cycle_deadlock"
+          }
+        ],
+        "breach_ids": [],
+        "negative_steps": 0,
+        "status": "deadlocked_cycle"
+      }
+    ],
+    "reclaims": [],
+    "treaty_state": {},
+    "session_terminated_at": null,
+    "seq": 3
+  },
+  "ring_shortage_sim": {
+    "key": "ring_shortage_sim",
+    "title": "环形交易一方缺货·同时清算原子失败",
+    "input_hash": "sha256:36be41f4d2ed1c37b8ca5ae3b508cd14965888c375d5bf75badb795f195b0b1f",
+    "balances": {
+      "A": {
+        "silk": 2
+      },
+      "B": {
+        "grain": 2
+      },
+      "C": {
+        "cloth": 1
+      },
+      "D": {
+        "chip": 0
+      },
+      "ESCROW_D": {
+        "chip": 2
+      }
+    },
+    "records": [
+      {
+        "id": "REC-0001",
+        "seq": 1,
+        "kind": "pledge",
+        "round": 1,
+        "owner_player": "D",
+        "owner_name": "丁方·苏离（第三方）",
+        "public_time": "2026-12-04T11:00:00+08:00",
+        "title": "第三方 丁方·苏离（第三方） 将抵押物 筹码×2 入交易环托管（ESCROW_D）",
+        "input_hash": "sha256:36be41f4d2ed1c37b8ca5ae3b508cd14965888c375d5bf75badb795f195b0b1f",
+        "collateral_id": "COL1",
+        "asset": "chip",
+        "qty": 2,
+        "escrow": "ESCROW_D",
+        "original_owner": "D",
+        "conditional": true,
+        "record_digest": "sha256:bb235f2998edbdb573fe1de2db478bdead11a250c0e0d409ea2f476f56230357"
+      },
+      {
+        "id": "REC-0002",
+        "seq": 2,
+        "kind": "ring_detected",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "识别交易环 R1 最小环：RC1 → RC3 → RC2（环长 3）",
+        "input_hash": "sha256:36be41f4d2ed1c37b8ca5ae3b508cd14965888c375d5bf75badb795f195b0b1f",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "cycle": [
+          "RC1",
+          "RC3",
+          "RC2"
+        ],
+        "ring_length": 3,
+        "record_digest": "sha256:632b11034106b472cf60d822275140c6af6bf311c8dcff4b93f7158f4cc50afc"
+      },
+      {
+        "id": "REC-0003",
+        "seq": 3,
+        "kind": "ring_failed",
+        "round": 1,
+        "owner_player": "C",
+        "owner_name": "丙方·陈渡",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "多方同时清算拒绝环 R1：cloth 缺货，整环原子失败、零交割",
+        "input_hash": "sha256:36be41f4d2ed1c37b8ca5ae3b508cd14965888c375d5bf75badb795f195b0b1f",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "failed_contract_id": "RC2",
+        "shortfall": {
+          "asset": "cloth",
+          "required": 2,
+          "available": 1,
+          "missing": 1
+        },
+        "record_digest": "sha256:e2d90d8ecf9d5936b140fe1b32c566bc0f4a81b32b0099fd2572d69b4abf92a8"
+      },
+      {
+        "id": "REC-0004",
+        "seq": 4,
+        "kind": "breach",
+        "round": 1,
+        "owner_player": "C",
+        "owner_name": "丙方·陈渡",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "违约归入第 1 轮：丙方·陈渡 在环 R1 中缺 布匹（需 2，仅有 1）",
+        "input_hash": "sha256:36be41f4d2ed1c37b8ca5ae3b508cd14965888c375d5bf75badb795f195b0b1f",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC2",
+        "breach_of": "RC2",
+        "reason": "ring_shortage",
+        "shortfall": {
+          "asset": "cloth",
+          "required": 2,
+          "available": 1,
+          "missing": 1
+        },
+        "failed_contract_transferred": 0,
+        "record_digest": "sha256:1e80790a78802c02fdd540f3ab378b043cf4c13ba450f1fd6bb0d8b8c0d191a0"
+      }
+    ],
+    "breaches": [
+      {
+        "id": "REC-0004",
+        "seq": 4,
+        "kind": "breach",
+        "round": 1,
+        "owner_player": "C",
+        "owner_name": "丙方·陈渡",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "违约归入第 1 轮：丙方·陈渡 在环 R1 中缺 布匹（需 2，仅有 1）",
+        "input_hash": "sha256:36be41f4d2ed1c37b8ca5ae3b508cd14965888c375d5bf75badb795f195b0b1f",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC2",
+        "breach_of": "RC2",
+        "reason": "ring_shortage",
+        "shortfall": {
+          "asset": "cloth",
+          "required": 2,
+          "available": 1,
+          "missing": 1
+        },
+        "failed_contract_transferred": 0,
+        "record_digest": "sha256:1e80790a78802c02fdd540f3ab378b043cf4c13ba450f1fd6bb0d8b8c0d191a0"
+      }
+    ],
+    "notices": [],
+    "settlements": [],
+    "reports": [
+      {
+        "ring_run_id": "RR-01",
+        "ring_id": "R1",
+        "mode": "simultaneous",
+        "cycle": [
+          "RC1",
+          "RC3",
+          "RC2"
+        ],
+        "round": 1,
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "inventory_check": {
+          "ring_cycle": [
+            "RC1",
+            "RC3",
+            "RC2"
+          ],
+          "minimal_length": 3,
+          "total_legs": 6,
+          "batch_feasible": false,
+          "batch_error": "库存不足：C 的 cloth 需要 2，仅有 1，缺 1",
+          "netting": {
+            "chip": {
+              "net_positions": {
+                "A": 0,
+                "B": 0,
+                "C": 0
+              },
+              "cycles": [
+                [
+                  "A",
+                  "B",
+                  "C"
+                ]
+              ],
+              "offset_per_cycle": [
+                2
+              ],
+              "residual_count": 0
+            },
+            "grain": {
+              "net_positions": {
+                "B": -2,
+                "A": 2
+              },
+              "cycles": [],
+              "offset_per_cycle": [],
+              "residual_count": 0
+            },
+            "silk": {
+              "net_positions": {
+                "A": -2,
+                "C": 2
+              },
+              "cycles": [],
+              "offset_per_cycle": [],
+              "residual_count": 0
+            },
+            "cloth": {
+              "net_positions": {
+                "C": -2,
+                "B": 2
+              },
+              "cycles": [],
+              "offset_per_cycle": [],
+              "residual_count": 0
+            }
+          },
+          "strict_replay_passed": false,
+          "strict_replay_deadlocked": true,
+          "negative_steps": 0,
+          "executed_steps": 2,
+          "final_balances_non_negative": true,
+          "passed": false,
+          "note": "同时清算以整批原子方式入账并通过净头寸校验；最小环的循环流可净额抵消，残余腿严格回放全程无负库存。"
+        },
+        "delivered": [],
+        "reclaims": [],
+        "rollbacks": [],
+        "failed_contracts": [
+          {
+            "contract_id": "RC2",
+            "owner_player": "C",
+            "shortfall": {
+              "asset": "cloth",
+              "required": 2,
+              "available": 1,
+              "missing": 1
+            },
+            "transferred_qty": 0,
+            "transferred_legs": 0,
+            "rule": "失败合同不转移半份资源：整约原子失败，任何一条腿都不交割"
+          }
+        ],
+        "status": "rejected_shortage",
+        "breach_ids": [
+          "REC-0004"
+        ]
+      }
+    ],
+    "reclaims": [],
+    "treaty_state": {},
+    "session_terminated_at": null,
+    "seq": 4
+  },
+  "ring_shortage_split": {
+    "key": "ring_shortage_split",
+    "title": "环形交易一方缺货·拆约返还与全额回滚",
+    "input_hash": "sha256:4ffc2aad3d88fa970a396d24e505b3e25a4c93a28565266a91b51933a61810ea",
+    "balances": {
+      "A": {
+        "silk": 2,
+        "chip": 0,
+        "grain": 0
+      },
+      "B": {
+        "grain": 2,
+        "chip": 0
+      },
+      "C": {
+        "cloth": 1
+      },
+      "D": {
+        "chip": 0
+      },
+      "ESCROW_D": {
+        "chip": 2
+      }
+    },
+    "records": [
+      {
+        "id": "REC-0001",
+        "seq": 1,
+        "kind": "pledge",
+        "round": 1,
+        "owner_player": "D",
+        "owner_name": "丁方·苏离（第三方）",
+        "public_time": "2026-12-04T11:00:00+08:00",
+        "title": "第三方 丁方·苏离（第三方） 将抵押物 筹码×2 入交易环托管（ESCROW_D）",
+        "input_hash": "sha256:4ffc2aad3d88fa970a396d24e505b3e25a4c93a28565266a91b51933a61810ea",
+        "collateral_id": "COL1",
+        "asset": "chip",
+        "qty": 2,
+        "escrow": "ESCROW_D",
+        "original_owner": "D",
+        "conditional": true,
+        "record_digest": "sha256:1cc236e10ba0576c9b983ad62498437b6f7e5a91eca326e1776b5a58569a956b"
+      },
+      {
+        "id": "REC-0002",
+        "seq": 2,
+        "kind": "ring_detected",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "识别交易环 R1 最小环：RC1 → RC3 → RC2（环长 3）",
+        "input_hash": "sha256:4ffc2aad3d88fa970a396d24e505b3e25a4c93a28565266a91b51933a61810ea",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "cycle": [
+          "RC1",
+          "RC3",
+          "RC2"
+        ],
+        "ring_length": 3,
+        "record_digest": "sha256:935a98179fc42a066b6fcd516aa0cd963797cdda5810b67ce02f3766ac3c0768"
+      },
+      {
+        "id": "REC-0003",
+        "seq": 3,
+        "kind": "bridge_funding",
+        "round": 1,
+        "owner_player": "D",
+        "owner_name": "丁方·苏离（第三方）",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "以第三方 丁方·苏离（第三方） 的抵押 筹码×2 桥接出资给 甲方·林砚（环内周转，须归还）",
+        "input_hash": "sha256:4ffc2aad3d88fa970a396d24e505b3e25a4c93a28565266a91b51933a61810ea",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC1",
+        "asset": "chip",
+        "qty": 2,
+        "from_player": "ESCROW_D",
+        "to_player": "A",
+        "original_owner": "D",
+        "conditional": true,
+        "record_digest": "sha256:f35852432247a1418eacd225c758a3e757a5780c186fcc8fbfc7b93489ac521d"
+      },
+      {
+        "id": "REC-0004",
+        "seq": 4,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[拆约履行·RC1] 甲方·林砚 交割 筹码×2 → 乙方·周珩",
+        "input_hash": "sha256:4ffc2aad3d88fa970a396d24e505b3e25a4c93a28565266a91b51933a61810ea",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC1",
+        "leg_id": "RC1-L1",
+        "asset": "chip",
+        "asset_name": "筹码",
+        "qty": 2,
+        "from_player": "A",
+        "to_player": "B",
+        "status": "delivered",
+        "settlement_mode": "split_return",
+        "record_digest": "sha256:41b78b726b56fc94732137bbd6e64c7f1e596ab80d1a7bff5b043f4f99a56a54"
+      },
+      {
+        "id": "REC-0005",
+        "seq": 5,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[拆约履行·RC1] 乙方·周珩 交割 粮食×2 → 甲方·林砚",
+        "input_hash": "sha256:4ffc2aad3d88fa970a396d24e505b3e25a4c93a28565266a91b51933a61810ea",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC1",
+        "leg_id": "RC1-L2",
+        "asset": "grain",
+        "asset_name": "粮食",
+        "qty": 2,
+        "from_player": "B",
+        "to_player": "A",
+        "status": "delivered",
+        "settlement_mode": "split_return",
+        "record_digest": "sha256:edccad622181dd187c30afa45bb096e6c3d06c82940904a44d452d11d3b86078"
+      },
+      {
+        "id": "REC-0006",
+        "seq": 6,
+        "kind": "breach",
+        "round": 1,
+        "owner_player": "C",
+        "owner_name": "丙方·陈渡",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "违约归入第 1 轮：拆约履行到 RC2 时 丙方·陈渡 的 布匹 需 2 仅有 1，该合同零转移并触发拆约返还",
+        "input_hash": "sha256:4ffc2aad3d88fa970a396d24e505b3e25a4c93a28565266a91b51933a61810ea",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC2",
+        "breach_of": "RC2",
+        "reason": "ring_shortage",
+        "shortfall": {
+          "owner": "C",
+          "asset": "cloth",
+          "required": 2,
+          "available": 1,
+          "missing": 1
+        },
+        "failed_contract_transferred": 0,
+        "record_digest": "sha256:332552cafd71edce221fc654167ad521c981e2c286fe8a8a27850393876415dd"
+      },
+      {
+        "id": "REC-0007",
+        "seq": 7,
+        "kind": "reversal",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[拆约返还] 冲销 RC1 的 粮食×2 交割，资产原路退回 乙方·周珩",
+        "input_hash": "sha256:4ffc2aad3d88fa970a396d24e505b3e25a4c93a28565266a91b51933a61810ea",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC1",
+        "reverses_record_id": "REC-0005",
+        "asset": "grain",
+        "qty": 2,
+        "from_player": "A",
+        "to_player": "B",
+        "status": "reversed",
+        "record_digest": "sha256:9ccbb91abf76b9011d70e6ce5b531402f6cb9ea7329c918441fd8db9cfd2e593"
+      },
+      {
+        "id": "REC-0008",
+        "seq": 8,
+        "kind": "reversal",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[拆约返还] 冲销 RC1 的 筹码×2 交割，资产原路退回 甲方·林砚",
+        "input_hash": "sha256:4ffc2aad3d88fa970a396d24e505b3e25a4c93a28565266a91b51933a61810ea",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC1",
+        "reverses_record_id": "REC-0004",
+        "asset": "chip",
+        "qty": 2,
+        "from_player": "B",
+        "to_player": "A",
+        "status": "reversed",
+        "record_digest": "sha256:28ef0bc41890acb942f7758e5e46a000dbe27f8cd29801fad5e74f12c6191e0a"
+      },
+      {
+        "id": "REC-0009",
+        "seq": 9,
+        "kind": "reversal",
+        "round": 1,
+        "owner_player": "D",
+        "owner_name": "丁方·苏离（第三方）",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "[拆约返还] 桥接抵押 筹码×2 退回托管账户，恢复第三方 丁方·苏离（第三方） 的抵押物",
+        "input_hash": "sha256:4ffc2aad3d88fa970a396d24e505b3e25a4c93a28565266a91b51933a61810ea",
+        "ring_run_id": "RR-01",
+        "reverses_record_id": "REC-0003",
+        "asset": "chip",
+        "qty": 2,
+        "bridge": true,
+        "from_player": "A",
+        "to_player": "ESCROW_D",
+        "status": "reversed",
+        "record_digest": "sha256:acd7e5b3b0ddef207b83c147bf440fefe0a4f7f0c78bb0de9c4ef1e717025579"
+      }
+    ],
+    "breaches": [
+      {
+        "id": "REC-0006",
+        "seq": 6,
+        "kind": "breach",
+        "round": 1,
+        "owner_player": "C",
+        "owner_name": "丙方·陈渡",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "title": "违约归入第 1 轮：拆约履行到 RC2 时 丙方·陈渡 的 布匹 需 2 仅有 1，该合同零转移并触发拆约返还",
+        "input_hash": "sha256:4ffc2aad3d88fa970a396d24e505b3e25a4c93a28565266a91b51933a61810ea",
+        "ring_id": "R1",
+        "ring_run_id": "RR-01",
+        "contract_id": "RC2",
+        "breach_of": "RC2",
+        "reason": "ring_shortage",
+        "shortfall": {
+          "owner": "C",
+          "asset": "cloth",
+          "required": 2,
+          "available": 1,
+          "missing": 1
+        },
+        "failed_contract_transferred": 0,
+        "record_digest": "sha256:332552cafd71edce221fc654167ad521c981e2c286fe8a8a27850393876415dd"
+      }
+    ],
+    "notices": [],
+    "settlements": [],
+    "reports": [
+      {
+        "ring_run_id": "RR-01",
+        "ring_id": "R1",
+        "mode": "split_return",
+        "cycle": [
+          "RC1",
+          "RC3",
+          "RC2"
+        ],
+        "round": 1,
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "order": [
+          "RC1",
+          "RC2",
+          "RC3"
+        ],
+        "bridge_enabled": true,
+        "delivered": [
+          {
+            "record_id": "REC-0004",
+            "ring_id": "R1",
+            "ring_run_id": "RR-01",
+            "contract_id": "RC1",
+            "leg_id": "RC1-L1",
+            "asset": "chip",
+            "asset_name": "筹码",
+            "qty": 2,
+            "from_player": "A",
+            "from_player_name": "甲方·林砚",
+            "to_player": "B",
+            "to_player_name": "乙方·周珩",
+            "owner_player": "A",
+            "public_time": "2026-12-04T11:05:00+08:00"
+          },
+          {
+            "record_id": "REC-0005",
+            "ring_id": "R1",
+            "ring_run_id": "RR-01",
+            "contract_id": "RC1",
+            "leg_id": "RC1-L2",
+            "asset": "grain",
+            "asset_name": "粮食",
+            "qty": 2,
+            "from_player": "B",
+            "from_player_name": "乙方·周珩",
+            "to_player": "A",
+            "to_player_name": "甲方·林砚",
+            "owner_player": "B",
+            "public_time": "2026-12-04T11:05:00+08:00"
+          }
+        ],
+        "reclaims": [
+          "RCL-001",
+          "RCL-002"
+        ],
+        "rollbacks": [
+          {
+            "reversal_record_id": "REC-0007",
+            "reverses_record_id": "REC-0005",
+            "asset": "grain",
+            "qty": 2,
+            "return_to": "B"
+          },
+          {
+            "reversal_record_id": "REC-0008",
+            "reverses_record_id": "REC-0004",
+            "asset": "chip",
+            "qty": 2,
+            "return_to": "A"
+          },
+          {
+            "reversal_record_id": "REC-0009",
+            "reverses_record_id": "REC-0003",
+            "asset": "chip",
+            "qty": 2,
+            "return_to": "ESCROW_D"
+          }
+        ],
+        "failed_contracts": [
+          {
+            "contract_id": "RC2",
+            "owner_player": "C",
+            "shortfall": {
+              "owner": "C",
+              "asset": "cloth",
+              "required": 2,
+              "available": 1,
+              "missing": 1
+            },
+            "transferred_qty": 0,
+            "transferred_legs": 0,
+            "rule": "失败合同不转移半份资源：缺货腿导致整约原子失败"
+          }
+        ],
+        "breach_ids": [
+          "REC-0006"
+        ],
+        "negative_steps": 0,
+        "status": "rolled_back_after_failure"
+      }
+    ],
+    "reclaims": [
+      {
+        "id": "RCL-001",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "asset": "grain",
+        "asset_name": "粮食",
+        "qty": 2,
+        "original_owner": "B",
+        "original_owner_name": "乙方·周珩",
+        "current_holder": "B",
+        "reason": "拆约返还：环内 RC1 失败，已交割资产必须原主收回",
+        "related_record_id": "REC-0007",
+        "source": "split_rollback"
+      },
+      {
+        "id": "RCL-002",
+        "public_time": "2026-12-04T11:05:00+08:00",
+        "asset": "chip",
+        "asset_name": "筹码",
+        "qty": 2,
+        "original_owner": "D",
+        "original_owner_name": "丁方·苏离（第三方）",
+        "current_holder": "ESCROW_D",
+        "reason": "拆约返还：桥接的第三方抵押筹码必须由原主收回",
+        "related_record_id": "REC-0009",
+        "source": "collateral_rollback"
+      }
+    ],
+    "treaty_state": {},
+    "session_terminated_at": null,
+    "seq": 9
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "save_path": "output/savegame_two_player.json",
+  "scenario_key": "two_player_after",
+  "binding": {
+    "ok": true,
+    "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+    "record_count": 12,
+    "checks": [
+      {
+        "check": "envelope_input_hash",
+        "pass": true,
+        "detail": "envelope=sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7 recomputed=sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7"
+      },
+      {
+        "check": "records_input_binding",
+        "pass": true,
+        "detail": "未绑定原输入的记录：无"
+      },
+      {
+        "check": "record_digest_chain",
+        "pass": true,
+        "detail": "摘要校验失败的记录：无"
+      },
+      {
+        "check": "record_seq_contiguous",
+        "pass": true,
+        "detail": "seq=[1, 2, 3, 4, 5]..."
+      }
+    ]
+  },
+  "independent_recompute": {
+    "ok": true,
+    "mismatches": [],
+    "checks": [
+      {
+        "check": "delivery_line_count",
+        "pass": true,
+        "detail": "实测 2 条，复算 2 条"
+      },
+      {
+        "check": "delivery_lines_match",
+        "pass": true,
+        "detail": "期望=['S1|T1|T1-L1|cloth|2|A->B|2026-12-04T09:40:00+08:00', 'S1|T1|T1-L2|grain|2|B->A|2026-12-04T09:40:00+08:00'] 实测=['S1|T1|T1-L1|cloth|2|A->B|2026-12-04T09:40:00+08:00', 'S1|T1|T1-L2|grain|2|B->A|2026-12-04T09:40:00+08:00']"
+      },
+      {
+        "check": "record_owner_is_deliverer",
+        "pass": true,
+        "detail": "所属玩家标注错误：无"
+      },
+      {
+        "check": "record_public_time_is_settlement_time",
+        "pass": true,
+        "detail": "公开时点错误：无"
+      },
+      {
+        "check": "termination_affected_settlement",
+        "pass": true,
+        "detail": "解约影响结算 实测=['S2'] 复算=['S2']"
+      },
+      {
+        "check": "termination_zero_transfer:REC-0012",
+        "pass": true,
+        "detail": "解约记录 REC-0012 转移量=0"
+      },
+      {
+        "check": "final_balances_match",
+        "pass": true,
+        "detail": "复算终态={'A': {'cloth': 0, 'silk': 1, 'grain': 2}, 'B': {'grain': 0, 'chip': 1, 'cloth': 2}} 实测={'A': {'cloth': 0, 'silk': 1, 'grain': 2}, 'B': {'grain': 0, 'chip': 1, 'cloth': 2}}"
+      },
+      {
+        "check": "record_replay_no_negative",
+        "pass": true,
+        "detail": "重放错误=[]"
+      },
+      {
+        "check": "record_replay_balance_match",
+        "pass": true,
+        "detail": "差异=[]"
+      },
+      {
+        "check": "asset_conservation",
+        "pass": true,
+        "detail": "{\"chip\": {\"before\": 1, \"after\": 1, \"conserved\": true}, \"cloth\": {\"before\": 2, \"after\": 2, \"conserved\": true}, \"grain\": {\"before\": 2, \"after\": 2, \"conserved\": true}, \"silk\": {\"before\": 1, \"after\": 1, \"conserved\": true}}"
+      }
+    ],
+    "independent_expectation": {
+      "terminated_at": "S2",
+      "notice_targets": [
+        [
+          "A",
+          "2026-12-04T09:35:00+08:00",
+          "S2"
+        ]
+      ],
+      "settlements": [
+        {
+          "id": "S1",
+          "status": "executed",
+          "delivery_count": 2,
+          "termination_by": null
+        },
+        {
+          "id": "S2",
+          "status": "termination_settlement",
+          "delivery_count": 0,
+          "termination_by": "A"
+        }
+      ],
+      "final_balances": {
+        "A": {
+          "cloth": 0,
+          "silk": 1,
+          "grain": 2
+        },
+        "B": {
+          "grain": 0,
+          "chip": 1,
+          "cloth": 2
+        }
+      }
+    },
+    "record_audit": {
+      "replay_ok": true,
+      "replay_errors": [],
+      "non_negative": true,
+      "balance_match_measured": true,
+      "balance_diff": [],
+      "conservation": {
+        "chip": {
+          "before": 1,
+          "after": 1,
+          "conserved": true
+        },
+        "cloth": {
+          "before": 2,
+          "after": 2,
+          "conserved": true
+        },
+        "grain": {
+          "before": 2,
+          "after": 2,
+          "conserved": true
+        },
+        "silk": {
+          "before": 1,
+          "after": 1,
+          "conserved": true
+        }
+      },
+      "all_conserved": true
+    }
+  },
+  "ok": true
+}

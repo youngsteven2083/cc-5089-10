@@ -1,0 +1,551 @@
+{
+  "format": "negotreaty-save",
+  "format_version": 1,
+  "saved_at": "2026-12-04T16:54:07+08:00",
+  "scenario_key": "two_player_after",
+  "scenario_title": "双人局·相邻期限条约与提前解约（截止后送达）",
+  "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+  "input_spec": {
+    "spec_version": "1.0",
+    "key": "two_player_after",
+    "title": "双人局·相邻期限条约与提前解约（截止后送达）",
+    "description": "甲方乙方在虚拟桌面分别签署晨约 T1（期限 P1，结算 S1 截止 09:30）与相邻的午约 T2（期限 P2，结算 S2 截止 10:00）。甲方于 09:35 送达提前解约通知，引擎按条款裁决受影响的结算。",
+    "players": [
+      {
+        "id": "A",
+        "name": "甲方·林砚"
+      },
+      {
+        "id": "B",
+        "name": "乙方·周珩"
+      }
+    ],
+    "assets": [
+      {
+        "id": "cloth",
+        "name": "布匹",
+        "unit": "匹"
+      },
+      {
+        "id": "grain",
+        "name": "粮食",
+        "unit": "袋"
+      },
+      {
+        "id": "silk",
+        "name": "丝绸",
+        "unit": "匹"
+      },
+      {
+        "id": "chip",
+        "name": "筹码",
+        "unit": "枚"
+      }
+    ],
+    "initial_inventory": {
+      "A": {
+        "cloth": 2,
+        "silk": 1
+      },
+      "B": {
+        "grain": 2,
+        "chip": 1
+      }
+    },
+    "accounts": [],
+    "treaties": [
+      {
+        "id": "T1",
+        "title": "晨约·布匹换粮食（生效期限 P1）",
+        "parties": [
+          "A",
+          "B"
+        ],
+        "period": "P1",
+        "terms": [
+          {
+            "id": "T1-L1",
+            "from": "A",
+            "to": "B",
+            "asset": "cloth",
+            "qty": 2
+          },
+          {
+            "id": "T1-L2",
+            "from": "B",
+            "to": "A",
+            "asset": "grain",
+            "qty": 2
+          }
+        ],
+        "early_termination": {
+          "clause_id": "EC-2P-01",
+          "title": "双人局提前解约条款",
+          "text": "任一方可在本双人局中送达提前解约通知。通知影响第一个截止时间不早于送达时间的结算：在某轮结算截止前送达的，于该次结算按解约处理；错过截止的，效力顺延至下一条相邻生效期限的结算。已完成的结算交割不溯及、不回滚。",
+          "rule": "first_settlement_with_cutoff_at_or_after_notice"
+        }
+      },
+      {
+        "id": "T2",
+        "title": "午约·丝绸换筹码（相邻生效期限 P2）",
+        "parties": [
+          "A",
+          "B"
+        ],
+        "period": "P2",
+        "terms": [
+          {
+            "id": "T2-L1",
+            "from": "A",
+            "to": "B",
+            "asset": "silk",
+            "qty": 1
+          },
+          {
+            "id": "T2-L2",
+            "from": "B",
+            "to": "A",
+            "asset": "chip",
+            "qty": 1
+          }
+        ],
+        "early_termination": null
+      }
+    ],
+    "settlements": [
+      {
+        "id": "S1",
+        "period": "P1",
+        "round": 1,
+        "cutoff_time": "2026-12-04T09:30:00+08:00",
+        "settle_time": "2026-12-04T09:40:00+08:00",
+        "treaty_ids": [
+          "T1"
+        ]
+      },
+      {
+        "id": "S2",
+        "period": "P2",
+        "round": 2,
+        "cutoff_time": "2026-12-04T10:00:00+08:00",
+        "settle_time": "2026-12-04T10:10:00+08:00",
+        "treaty_ids": [
+          "T2"
+        ]
+      }
+    ],
+    "script": [
+      {
+        "action": "sign",
+        "treaty": "T1",
+        "player": "A",
+        "time": "2026-12-04T09:05:00+08:00"
+      },
+      {
+        "action": "sign",
+        "treaty": "T1",
+        "player": "B",
+        "time": "2026-12-04T09:06:00+08:00"
+      },
+      {
+        "action": "sign",
+        "treaty": "T2",
+        "player": "A",
+        "time": "2026-12-04T09:07:00+08:00"
+      },
+      {
+        "action": "sign",
+        "treaty": "T2",
+        "player": "B",
+        "time": "2026-12-04T09:08:00+08:00"
+      },
+      {
+        "action": "terminate_notice",
+        "treaty": "T1",
+        "by": "A",
+        "time": "2026-12-04T09:35:00+08:00"
+      },
+      {
+        "action": "settle",
+        "settlement": "S1",
+        "time": "2026-12-04T09:40:00+08:00"
+      },
+      {
+        "action": "settle",
+        "settlement": "S2",
+        "time": "2026-12-04T10:10:00+08:00"
+      }
+    ]
+  },
+  "state": {
+    "balances": {
+      "A": {
+        "cloth": 0,
+        "silk": 1,
+        "grain": 2
+      },
+      "B": {
+        "grain": 0,
+        "chip": 1,
+        "cloth": 2
+      }
+    },
+    "seq": 12,
+    "records": [
+      {
+        "id": "REC-0001",
+        "seq": 1,
+        "kind": "sign",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T09:05:00+08:00",
+        "title": "甲方·林砚 签署《晨约·布匹换粮食（生效期限 P1）》交换条件",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T1",
+        "signature_player": "A",
+        "record_digest": "sha256:3b0bc3519a8a8f3d2a1e9f0a5afe401a66e879310333d013acf6d86831623962"
+      },
+      {
+        "id": "REC-0002",
+        "seq": 2,
+        "kind": "sign",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T09:06:00+08:00",
+        "title": "乙方·周珩 签署《晨约·布匹换粮食（生效期限 P1）》交换条件",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T1",
+        "signature_player": "B",
+        "record_digest": "sha256:4cc5564449a92bedd15bc17e0825abb0fb61ce4b1a9a233ebd35ce0046c5587e"
+      },
+      {
+        "id": "REC-0003",
+        "seq": 3,
+        "kind": "commit",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T09:06:00+08:00",
+        "title": "《晨约·布匹换粮食（生效期限 P1）》获双方共同承诺，合同成立并进入可履行状态",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T1",
+        "signers": [
+          {
+            "player": "A",
+            "time": "2026-12-04T09:05:00+08:00"
+          },
+          {
+            "player": "B",
+            "time": "2026-12-04T09:06:00+08:00"
+          }
+        ],
+        "record_digest": "sha256:67d69e11cbc2e979f0f941e3327728d6f53d10362dd964e6f2565b22a1b589c8"
+      },
+      {
+        "id": "REC-0004",
+        "seq": 4,
+        "kind": "sign",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T09:07:00+08:00",
+        "title": "甲方·林砚 签署《午约·丝绸换筹码（相邻生效期限 P2）》交换条件",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T2",
+        "signature_player": "A",
+        "record_digest": "sha256:6f45a684072e7b240aaa787e60eaa55b60025dd08500b48fbd73f5d546c2737b"
+      },
+      {
+        "id": "REC-0005",
+        "seq": 5,
+        "kind": "sign",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T09:08:00+08:00",
+        "title": "乙方·周珩 签署《午约·丝绸换筹码（相邻生效期限 P2）》交换条件",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T2",
+        "signature_player": "B",
+        "record_digest": "sha256:e4393b913dd17ce0132320db9b04c7135c9dd3651860d62fb587ac68e3865451"
+      },
+      {
+        "id": "REC-0006",
+        "seq": 6,
+        "kind": "commit",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T09:08:00+08:00",
+        "title": "《午约·丝绸换筹码（相邻生效期限 P2）》获双方共同承诺，合同成立并进入可履行状态",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T2",
+        "signers": [
+          {
+            "player": "A",
+            "time": "2026-12-04T09:07:00+08:00"
+          },
+          {
+            "player": "B",
+            "time": "2026-12-04T09:08:00+08:00"
+          }
+        ],
+        "record_digest": "sha256:0fcb67f4709f96d53fe0cc7c9568f3f285413450700c903a4557b8fef470eeaa"
+      },
+      {
+        "id": "REC-0007",
+        "seq": 7,
+        "kind": "termination_notice",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T09:35:00+08:00",
+        "title": "甲方·林砚 就《晨约·布匹换粮食（生效期限 P1）》送达提前解约通知",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T1",
+        "notice_id": "NTC-001",
+        "resolved_settlement": "S2",
+        "clause_id": "EC-2P-01",
+        "resolution": "按条款 EC-2P-01：该通知影响结算 S2",
+        "record_digest": "sha256:69a4ba9223427814d02260c2b880cb5648f9a3ed865f9a3c42cb2d130cb8ad37"
+      },
+      {
+        "id": "REC-0008",
+        "seq": 8,
+        "kind": "settlement",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T09:40:00+08:00",
+        "title": "结算 S1 开始：按已共同承诺的交换条件履行",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "settlement_id": "S1",
+        "status": "settling",
+        "record_digest": "sha256:3acd032ad85efa14565114aa6f6b1515e25dde3987bb3a140ca03c6534412f1b"
+      },
+      {
+        "id": "REC-0009",
+        "seq": 9,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T09:40:00+08:00",
+        "title": "甲方·林砚 交付 布匹×2 给 乙方·周珩",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T1",
+        "settlement_id": "S1",
+        "leg_id": "T1-L1",
+        "asset": "cloth",
+        "asset_name": "布匹",
+        "qty": 2,
+        "from_player": "A",
+        "to_player": "B",
+        "status": "delivered",
+        "record_digest": "sha256:4d8c7c7c14a0d2d330fe2fbfa8c61c6ae5262ba974cd64c2506186facf235936"
+      },
+      {
+        "id": "REC-0010",
+        "seq": 10,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T09:40:00+08:00",
+        "title": "乙方·周珩 交付 粮食×2 给 甲方·林砚",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T1",
+        "settlement_id": "S1",
+        "leg_id": "T1-L2",
+        "asset": "grain",
+        "asset_name": "粮食",
+        "qty": 2,
+        "from_player": "B",
+        "to_player": "A",
+        "status": "delivered",
+        "record_digest": "sha256:7bc32a3240019baee5b0e0f4c3b6a99ef6506d05b88e226c19a9d556d991b591"
+      },
+      {
+        "id": "REC-0011",
+        "seq": 11,
+        "kind": "settlement",
+        "round": 2,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T10:10:00+08:00",
+        "title": "结算 S2 按提前解约条款处理：解约在本次结算生效",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "settlement_id": "S2",
+        "status": "termination_settlement",
+        "notice_id": "NTC-001",
+        "record_digest": "sha256:1bac8f6ae9a13bdd71b7071966e1112c02eb3fc08a39d267b101a40b70bf1483"
+      },
+      {
+        "id": "REC-0012",
+        "seq": 12,
+        "kind": "termination",
+        "round": 2,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T10:10:00+08:00",
+        "title": "提前解约生效于 S2：《午约·丝绸换筹码（相邻生效期限 P2）》待履行交换条件取消，不发生交割",
+        "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+        "treaty_id": "T2",
+        "settlement_id": "S2",
+        "affected_settlement": "S2",
+        "notice_id": "NTC-001",
+        "transferred_qty": 0,
+        "record_digest": "sha256:09853f74d48408632ab2565620647ad5661255de9475eca1ae20abac6d2bb8b8"
+      }
+    ],
+    "notices": [
+      {
+        "id": "NTC-001",
+        "treaty_id": "T1",
+        "by": "A",
+        "time": "2026-12-04T09:35:00+08:00",
+        "resolved_settlement": "S2",
+        "rule": "first_settlement_with_cutoff_at_or_after_notice"
+      }
+    ],
+    "treaty_state": {
+      "T1": {
+        "signatures": {
+          "A": "2026-12-04T09:05:00+08:00",
+          "B": "2026-12-04T09:06:00+08:00"
+        },
+        "committed": true,
+        "committed_at": "2026-12-04T09:06:00+08:00",
+        "status": "executed"
+      },
+      "T2": {
+        "signatures": {
+          "A": "2026-12-04T09:07:00+08:00",
+          "B": "2026-12-04T09:08:00+08:00"
+        },
+        "committed": true,
+        "committed_at": "2026-12-04T09:08:00+08:00",
+        "status": "terminated"
+      }
+    },
+    "settlement_state": {
+      "S1": {
+        "id": "S1",
+        "period": "P1",
+        "cutoff_time": "2026-12-04T09:30:00+08:00",
+        "settle_time": "2026-12-04T09:40:00+08:00",
+        "status": "executed",
+        "treaty_ids": [
+          "T1"
+        ],
+        "delivered": [
+          {
+            "record_id": "REC-0009",
+            "settlement_id": "S1",
+            "treaty_id": "T1",
+            "leg_id": "T1-L1",
+            "asset": "cloth",
+            "asset_name": "布匹",
+            "qty": 2,
+            "from_player": "A",
+            "from_player_name": "甲方·林砚",
+            "to_player": "B",
+            "to_player_name": "乙方·周珩",
+            "owner_player": "A",
+            "public_time": "2026-12-04T09:40:00+08:00"
+          },
+          {
+            "record_id": "REC-0010",
+            "settlement_id": "S1",
+            "treaty_id": "T1",
+            "leg_id": "T1-L2",
+            "asset": "grain",
+            "asset_name": "粮食",
+            "qty": 2,
+            "from_player": "B",
+            "from_player_name": "乙方·周珩",
+            "to_player": "A",
+            "to_player_name": "甲方·林砚",
+            "owner_player": "B",
+            "public_time": "2026-12-04T09:40:00+08:00"
+          }
+        ],
+        "reclaims": [],
+        "breach_ids": []
+      },
+      "S2": {
+        "id": "S2",
+        "period": "P2",
+        "cutoff_time": "2026-12-04T10:00:00+08:00",
+        "settle_time": "2026-12-04T10:10:00+08:00",
+        "status": "termination_settlement",
+        "treaty_ids": [
+          "T2"
+        ],
+        "delivered": [],
+        "reclaims": [],
+        "breach_ids": []
+      }
+    },
+    "collateral_state": {},
+    "reclaims": [],
+    "reports": {
+      "S1": {
+        "settlement_id": "S1",
+        "period": "P1",
+        "status": "executed",
+        "settle_time": "2026-12-04T09:40:00+08:00",
+        "delivered": [
+          {
+            "record_id": "REC-0009",
+            "settlement_id": "S1",
+            "treaty_id": "T1",
+            "leg_id": "T1-L1",
+            "asset": "cloth",
+            "asset_name": "布匹",
+            "qty": 2,
+            "from_player": "A",
+            "from_player_name": "甲方·林砚",
+            "to_player": "B",
+            "to_player_name": "乙方·周珩",
+            "owner_player": "A",
+            "public_time": "2026-12-04T09:40:00+08:00"
+          },
+          {
+            "record_id": "REC-0010",
+            "settlement_id": "S1",
+            "treaty_id": "T1",
+            "leg_id": "T1-L2",
+            "asset": "grain",
+            "asset_name": "粮食",
+            "qty": 2,
+            "from_player": "B",
+            "from_player_name": "乙方·周珩",
+            "to_player": "A",
+            "to_player_name": "甲方·林砚",
+            "owner_player": "B",
+            "public_time": "2026-12-04T09:40:00+08:00"
+          }
+        ],
+        "reclaims": [],
+        "breach_ids": [],
+        "terminated": false
+      },
+      "S2": {
+        "settlement_id": "S2",
+        "period": "P2",
+        "status": "termination_settlement",
+        "settle_time": "2026-12-04T10:10:00+08:00",
+        "delivered": [],
+        "reclaims": [],
+        "breach_ids": [],
+        "terminated": true
+      }
+    },
+    "ring_run_count": 0,
+    "session_terminated_at": "S2",
+    "reclaim_seq": 0
+  }
+}

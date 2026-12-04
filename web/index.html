@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>协商条约 · 虚拟桌面</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="desktop">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">约</span>
+      <div>
+        <h1>协商条约 · 虚拟桌面</h1>
+        <p class="brand-sub">共同承诺才执行 · 资源约束定次序 · 环清算与解约可复算</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="engineBadge" class="badge badge-muted">本地 JS 引擎</span>
+      <button id="btnComparePy" class="btn btn-ghost" type="button">与 Python 权威结果比对</button>
+      <button id="btnVerify" class="btn btn-ghost" type="button">独立复算</button>
+      <button id="btnSaveLocal" class="btn btn-ghost" type="button">保存到浏览器</button>
+      <button id="btnSaveFile" class="btn btn-primary" type="button">保存局面文件</button>
+      <label class="btn btn-ghost file-label">恢复局面文件
+        <input id="fileRestore" type="file" accept=".json,application/json" hidden>
+      </label>
+      <button id="btnRestoreLocal" class="btn btn-ghost" type="button">恢复浏览器存档</button>
+    </div>
+  </header>
+
+  <section class="toolbar window">
+    <div class="toolbar-group">
+      <label class="field-label" for="scenarioSelect">载入局面（含提前解约条款的双人局为默认入口）</label>
+      <select id="scenarioSelect" class="select"></select>
+      <button id="btnReset" class="btn btn-ghost" type="button">重置局面</button>
+      <button id="btnRunScript" class="btn btn-primary" type="button">一键跑完本局面脚本</button>
+    </div>
+    <div id="scenarioDesc" class="scenario-desc"></div>
+    <div id="toast" class="toast" hidden></div>
+  </section>
+
+  <main class="grid">
+    <!-- 左列：操作 + 库存 + 可视化 -->
+    <section class="col-left">
+      <div class="window panel">
+        <div class="window-title"><span class="dot dot-blue"></span>局面操作</div>
+        <div id="actionPanel" class="action-panel"></div>
+      </div>
+
+      <div class="window panel">
+        <div class="window-title"><span class="dot dot-green"></span>玩家与库存（画面实际变化）</div>
+        <div id="inventoryPanel" class="inventory-grid"></div>
+      </div>
+
+      <div class="window panel">
+        <div class="window-title"><span class="dot dot-purple"></span><span id="vizTitle">条约交换条件</span></div>
+        <div id="vizPanel"></div>
+      </div>
+    </section>
+
+    <!-- 右列：结算栏 + 记录 + 复算 -->
+    <section class="col-right">
+      <div class="window panel settlement-panel">
+        <div class="window-title">
+          <span class="dot dot-amber"></span>结算栏
+          <span class="title-hint">实际交割的资产 与 必须原主收回的筹码</span>
+        </div>
+        <div class="settlement-grid">
+          <div class="settle-col">
+            <h3>实际交割的资产 <span id="deliveredCount" class="count-pill">0</span></h3>
+            <div class="table-wrap">
+              <table class="data-table" id="deliveredTable">
+                <thead><tr><th>记录</th><th>资产</th><th>数量</th><th>交付方→接收方</th><th>时点</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="settle-col">
+            <h3>必须原主收回的筹码/资产 <span id="reclaimCount" class="count-pill count-pill-warn">0</span></h3>
+            <div class="table-wrap">
+              <table class="data-table" id="reclaimTable">
+                <thead><tr><th>编号</th><th>资产</th><th>数量</th><th>原主</th><th>当前持有</th><th>原因</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div id="reportCards" class="report-cards"></div>
+      </div>
+
+      <div class="window panel">
+        <div class="window-title">
+          <span class="dot dot-red"></span>履约记录
+          <span class="title-hint">每条标注所属玩家与公开时点；违约归入当轮</span>
+        </div>
+        <div class="filter-bar" id="recordFilters">
+          <button class="filter-btn active" data-filter="all" type="button">全部</button>
+          <button class="filter-btn" data-filter="sign" type="button">签署/承诺</button>
+          <button class="filter-btn" data-filter="delivery" type="button">交割</button>
+          <button class="filter-btn" data-filter="termination" type="button">解约</button>
+          <button class="filter-btn" data-filter="breach" type="button">违约（当轮）</button>
+          <button class="filter-btn" data-filter="rollback" type="button">返还/冲销</button>
+        </div>
+        <div class="table-wrap records-wrap">
+          <table class="data-table records-table" id="recordsTable">
+            <thead>
+              <tr>
+                <th>记录ID</th><th>次序</th><th>回合</th><th>所属玩家</th><th>公开时点</th>
+                <th>类型</th><th>内容</th><th>结果</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="window panel verify-panel">
+        <div class="window-title"><span class="dot dot-teal"></span>独立复算与输入绑定</div>
+        <div id="verifyPanel" class="verify-body">
+          <p class="muted">点击右上角「独立复算」，将从原始输入规格独立推演结算并逐行比对履约记录；保存/恢复后会核验记录绑定的仍是原先输入。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="statusLeft">就绪：选择局面后可双方签署、运行结算或一键跑完。</span>
+    <span id="statusRight">negotreaty v1.0 · 纯标准库引擎 / web/engine.js 同语义移植</span>
+  </footer>
+</div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

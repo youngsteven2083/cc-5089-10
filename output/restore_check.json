@@ -1,0 +1,47 @@
+{
+  "save_path": "output/savegame_two_player.json",
+  "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+  "binding": {
+    "ok": true,
+    "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+    "record_count": 12,
+    "checks": [
+      {
+        "check": "envelope_input_hash",
+        "pass": true,
+        "detail": "envelope=sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7 recomputed=sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7"
+      },
+      {
+        "check": "records_input_binding",
+        "pass": true,
+        "detail": "未绑定原输入的记录：无"
+      },
+      {
+        "check": "record_digest_chain",
+        "pass": true,
+        "detail": "摘要校验失败的记录：无"
+      },
+      {
+        "check": "record_seq_contiguous",
+        "pass": true,
+        "detail": "seq=[1, 2, 3, 4, 5]..."
+      }
+    ]
+  },
+  "records_identical_after_reload": true,
+  "restored_record_count": 12,
+  "independent_recompute_ok": true,
+  "restored_final_balances": {
+    "A": {
+      "cloth": 0,
+      "silk": 1,
+      "grain": 2
+    },
+    "B": {
+      "grain": 0,
+      "chip": 1,
+      "cloth": 2
+    }
+  },
+  "note": "重新载入后，每条履约记录的 input_hash/record_digest 仍与原始输入一致，独立复算结果与实测记录逐字段相符。"
+}

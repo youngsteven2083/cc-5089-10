@@ -1,0 +1,77 @@
+[
+  {
+    "requirement": "独立图形入口：web/index.html 虚拟桌面（也可 python3 -m negotreaty gui）",
+    "evidence": "web/index.html, web/app.js, web/engine.js, negotreaty/webserver.py",
+    "pass": true
+  },
+  {
+    "requirement": "打开有提前解约条款的双人局即可开始（EC-2P-01）",
+    "evidence": "scenarios.build_two_player_spec；web 默认载入 two_player_after",
+    "pass": true
+  },
+  {
+    "requirement": "最小环检测（一条交换依赖另一条先交货构成环）",
+    "evidence": "ring_simultaneous cycle=['RC1', 'RC3', 'RC2'] length=3",
+    "pass": true
+  },
+  {
+    "requirement": "比较多方同时清算与拆约返还",
+    "evidence": "ring_simultaneous status=settled_simultaneous delivered=6；ring_split_deadlock status=deadlocked_cycle；ring_split_collateral status=settled_split_return",
+    "pass": true
+  },
+  {
+    "requirement": "用最小环核对无负库存",
+    "evidence": "inventory_check.passed=True negative_steps=0",
+    "pass": true
+  },
+  {
+    "requirement": "第三方撤回交易环中的抵押物；结算栏标明实际交割资产与必须原主收回的筹码",
+    "evidence": "withdraw 记录存在；reclaims=[('chip', 2, 'D')]",
+    "pass": true
+  },
+  {
+    "requirement": "双方签署交换条件，合同只在共同承诺后执行",
+    "evidence": "sign/commit 记录；tests/test_engine.py::test_signing_gate",
+    "pass": true
+  },
+  {
+    "requirement": "履约记录反映画面实际变化，标注所属玩家及公开时点",
+    "evidence": "delivery 记录均含 owner_player/public_time；示例 REC-0009 owner=A time=2026-12-04T09:40:00+08:00",
+    "pass": true
+  },
+  {
+    "requirement": "违约记录归入当轮",
+    "evidence": "缺货环 breach round=1 owner=C",
+    "pass": true
+  },
+  {
+    "requirement": "环形交易中一方缺货：失败合同不转移半份资源",
+    "evidence": "failed_contract=RC2 transferred_qty=0 shortfall={'asset': 'cloth', 'required': 2, 'available': 1, 'missing': 1}",
+    "pass": true
+  },
+  {
+    "requirement": "缺货拆约返还：已执行合同回滚，筹码/粮食原主收回",
+    "evidence": "rollbacks=3 reclaims=[('grain', 2, 'B'), ('chip', 2, 'D')]",
+    "pass": true
+  },
+  {
+    "requirement": "两条相邻期限条约跑一回合：截止后解约影响相邻 S2",
+    "evidence": "termination records affected=['S2']；S1 deliveries=2；S2 deliveries=0",
+    "pass": true
+  },
+  {
+    "requirement": "对照分支：截止前解约影响本次 S1",
+    "evidence": "before-cutoff affected=['S1']",
+    "pass": true
+  },
+  {
+    "requirement": "保存及恢复；再次载入后履约记录绑定仍是原先输入",
+    "evidence": "binding_ok=True；records_identical=True；independent_recompute_ok=True",
+    "pass": true
+  },
+  {
+    "requirement": "独立复算履约记录并比对实测",
+    "evidence": "verification_report.ok=True；checks=10 项",
+    "pass": true
+  }
+]
