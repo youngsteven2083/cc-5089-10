@@ -65,7 +65,12 @@
       {
         "check": "final_balances_match",
         "pass": true,
-        "detail": "复算终态={'A': {'cloth': 0, 'silk': 1, 'grain': 2}, 'B': {'grain': 0, 'chip': 1, 'cloth': 2}} 实测={'A': {'cloth': 0, 'silk': 1, 'grain': 2}, 'B': {'grain': 0, 'chip': 1, 'cloth': 2}}"
+        "detail": "复算玩家终态={'A': {'cloth': 0, 'silk': 1, 'grain': 2}, 'B': {'grain': 0, 'chip': 1, 'cloth': 2}} 实测={'A': {'cloth': 0, 'silk': 1, 'grain': 2}, 'B': {'grain': 0, 'chip': 1, 'cloth': 2}}"
+      },
+      {
+        "check": "runtime_escrow_accounts_zero",
+        "pass": true,
+        "detail": "运行时非玩家账户终态={}"
       },
       {
         "check": "record_replay_no_negative",

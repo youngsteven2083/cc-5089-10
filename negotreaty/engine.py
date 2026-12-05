@@ -11,22 +11,29 @@ from typing import Any
 
 from .ledger import Ledger
 from .model import TreatyError, digest, parse_time
-from .ring import find_minimal_ring, ring_legs, verify_minimal_ring_inventory
+from .policy import POLICY_CONFIRM_NET, POLICY_STAGED_ESCROW, resolve_policy
+from .ring import find_minimal_ring, net_position_legs, ring_legs, verify_minimal_ring_inventory
 
 
 class Session:
     """一次协商条约局面的完整运行时。
 
     所有方法都修改本会话的台账与记录；run_spec(spec) 按 spec.script
-    确定性地跑完一个规范局面。
+    确定性地跑完一个规范局面。``policy`` 可传画像 id / 画像 dict / None
+    （None 时取 ``spec.default_policy``，再缺省为 ``legacy``）。
     """
 
-    def __init__(self, spec: dict):
+    def __init__(self, spec: dict, policy: str | dict | None = None):
         self.spec = spec
         self.input_hash = digest(spec)
+        self.policy = resolve_policy(policy, spec)
+        self.policy_id = self.policy["id"]
         players = spec.get("players", [])
         self.player_names = {p["id"]: p.get("name", p["id"]) for p in players}
         self.asset_names = {a["id"]: a.get("name", a["id"]) for a in spec.get("assets", [])}
+        self.account_names = {
+            a["id"]: a.get("name", a["id"]) for a in spec.get("accounts", [])
+        }
 
         initial = deepcopy(spec.get("initial_inventory", {}))
         for acct in spec.get("accounts", []):
@@ -39,7 +46,10 @@ class Session:
         self.collateral_def = {c["id"]: c for c in spec.get("collateral", [])}
 
         self.treaty_state: dict[str, dict] = {
-            tid: {"signatures": {}, "committed": False, "committed_at": None, "status": "draft"}
+            tid: {
+                "signatures": {}, "consents": {},
+                "committed": False, "committed_at": None, "status": "draft",
+            }
             for tid in self.treaties
         }
         self.settlement_state: dict[str, dict] = {}
@@ -55,13 +65,18 @@ class Session:
         self.seq = 0
         self.session_terminated_at: str | None = None
         self._reclaim_seq = 0
+        self._credential_seq = 0
+        # treaty_id -> {"escrow": account, "deposits": [{"record_id",asset,qty,depositor,leg_id}]}
+        self.staged: dict[str, dict] = {}
+        # settlement_id -> {"at", "notice_id", "treaty_ids"} 托管即时退场标记
+        self.early_exits: dict[str, dict] = {}
 
     # ------------------------------------------------------------------ #
     # 记录
     # ------------------------------------------------------------------ #
 
     def player_name(self, pid: str) -> str:
-        return self.player_names.get(pid, pid)
+        return self.player_names.get(pid) or self.account_names.get(pid) or pid
 
     def asset_name(self, aid: str) -> str:
         return self.asset_names.get(aid, aid)
@@ -149,6 +164,345 @@ class Session:
         return rec
 
     # ------------------------------------------------------------------ #
+    # 延长同意与阶段可撤销托管（政策 P1/P2 分叉点）
+    # ------------------------------------------------------------------ #
+
+    def grant_extension(self, treaty_id: str, player: str, public_time: str) -> dict:
+        """一方对延长条约作出同意；双方都同意后出具延长成立 commit。"""
+        treaty = self.treaties.get(treaty_id)
+        if treaty is None:
+            raise TreatyError(f"未知条约：{treaty_id}")
+        if player not in treaty["parties"]:
+            raise TreatyError(f"玩家 {player} 不是条约 {treaty_id} 的当事方")
+        state = self.treaty_state[treaty_id]
+        consents = state.setdefault("consents", {})
+        if player in consents:
+            return next(
+                r for r in self.records
+                if r.get("kind") == "extension_consent"
+                and r.get("treaty_id") == treaty_id
+                and r.get("consent_player") == player
+            )
+        consents[player] = public_time
+        rec = self.add_record(
+            "extension_consent", player, public_time,
+            f"{self.player_name(player)} 同意延长《{treaty['title']}》（延长确认）",
+            treaty_id=treaty_id, consent_player=player,
+            extension_of=treaty.get("extension_of"),
+            policy_id=self.policy_id,
+        )
+        if set(consents) == set(treaty["parties"]):
+            state["committed"] = True
+            state["committed_at"] = max(consents.values())
+            state["status"] = "committed"
+            self.add_record(
+                "commit", "SYSTEM", state["committed_at"],
+                f"《{treaty['title']}》延长获双方同意，延长条约成立",
+                treaty_id=treaty_id, phase="extension",
+                extension_of=treaty.get("extension_of"),
+                signers=[
+                    {"player": p, "time": t, "kind": "extension_consent"}
+                    for p, t in consents.items()
+                ],
+            )
+        return rec
+
+    def stage_deposit(self, treaty_id: str, public_time: str, player: str | None = None) -> list[dict]:
+        """把条约腿（或指定一方的全部腿）缴存到条约托管账户。
+
+        P1（一次确认再结算）下不移动任何资源，只留 ``stage_deferred``
+        说明；P2 下逐腿做严格划转并登记可撤销 ``escrow_deposit``。
+        """
+        treaty = self.treaties.get(treaty_id)
+        if treaty is None:
+            raise TreatyError(f"未知条约：{treaty_id}")
+        if not self.policy.get("staging"):
+            rec = self.add_record(
+                "stage_deferred", "SYSTEM", public_time,
+                f"政策 {self.policy_id}（{self.policy['label']}）：不设阶段托管，"
+                f"《{treaty['title']}》交换条件在结算生效前保留在各方手中",
+                treaty_id=treaty_id, policy_id=self.policy_id, applied=False,
+            )
+            return [rec]
+
+        escrow = f"ESCROW_{treaty_id}"
+        self.account_names.setdefault(escrow, f"《{treaty['title']}》阶段托管账户")
+        bucket = self.staged.setdefault(
+            treaty_id, {"escrow": escrow, "deposits": []}
+        )
+        records: list[dict] = []
+        for leg in treaty["terms"]:
+            if player is not None and leg["from"] != player:
+                continue
+            self.ledger.transfer(leg["from"], escrow, leg["asset"], int(leg["qty"]))
+            rec = self.add_record(
+                "escrow_deposit", leg["from"], public_time,
+                f"[阶段托管·可撤销] {self.player_name(leg['from'])} 将 "
+                f"{self.asset_name(leg['asset'])}×{leg['qty']} 缴存至 {escrow}"
+                f"（{treaty_id} 延长交换；若一方退场即原路退回）",
+                treaty_id=treaty_id, escrow=escrow, leg_id=leg.get("id"),
+                asset=leg["asset"], asset_name=self.asset_name(leg["asset"]),
+                qty=int(leg["qty"]), from_player=leg["from"], to_player=escrow,
+                policy_id=self.policy_id, revocable=True, status="deposited",
+            )
+            bucket["deposits"].append({
+                "record_id": rec["id"], "leg_id": leg.get("id"),
+                "asset": leg["asset"], "qty": int(leg["qty"]),
+                "depositor": leg["from"],
+            })
+            records.append(rec)
+        return records
+
+    # ------------------------------------------------------------------ #
+    # 分级解约凭据与分方记录视图 / 规程判定
+    # ------------------------------------------------------------------ #
+
+    def _next_credential_id(self, suffix: str) -> str:
+        self._credential_seq += 1
+        return f"XCR-{self._credential_seq:03d}-{suffix}"
+
+    def issue_exit_credentials(
+        self,
+        treaty: dict,
+        notice: dict,
+        effective_at: str,
+        procedure: str,
+        refund_lines: list[dict],
+        round_no: int = 1,
+    ) -> list[dict]:
+        """出具一份双方可见的公共凭据 + 每个当事方一份私有回执。
+
+        ``refund_lines`` 形如
+        ``[{"asset","qty","owner","record_id"}]``，只写入对应方的私有回执。
+        """
+        treaty_id = treaty["id"]
+        parties = list(treaty["parties"])
+        exiter = notice["by"]
+        creds: list[dict] = []
+
+        pub_id = self._next_credential_id("PUB")
+        pub_refunds = [
+            {k: line[k] for k in ("asset", "asset_name", "qty", "owner", "record_id") if k in line}
+            for line in refund_lines
+        ]
+        pub = self.add_record(
+            "exit_credential", "SYSTEM", effective_at,
+            f"解约凭据 {pub_id}（双方可见）：{self.player_name(exiter)} 就"
+            f"《{treaty['title']}》退场，适用规程 {procedure}，生效时点 {effective_at[11:16]}",
+            round_no=round_no,
+            credential_id=pub_id, visibility="public", visible_to=parties,
+            credential_scope="joint_exit_certificate",
+            treaty_id=treaty_id, notice_id=notice["id"], exiter=exiter,
+            effective_at=effective_at, effective_basis=procedure,
+            resolved_settlement=notice.get("resolved_settlement"),
+            procedure=procedure, refund_lines=pub_refunds,
+            policy_id=self.policy_id,
+        )
+        creds.append(pub)
+
+        for pid in parties:
+            cid = self._next_credential_id(f"PRV-{pid}")
+            own_lines = [line for line in refund_lines if line.get("owner") == pid]
+            returned_desc = "、".join(
+                f"{self.asset_name(line['asset'])}×{line['qty']}" for line in own_lines
+            ) or "无（本规程在结算时点生效，生效前无缴存）"
+            priv = self.add_record(
+                "exit_credential", pid, effective_at,
+                f"解约凭据 {cid}（仅 {self.player_name(pid)} 可见）："
+                f"《{treaty['title']}》退场私有回执；本人实际退回 {returned_desc}；"
+                f"规程 {procedure}，生效 {effective_at[11:16]}",
+                round_no=round_no,
+                credential_id=cid, visibility="private", visible_to=[pid],
+                credential_scope="party_receipt",
+                treaty_id=treaty_id, notice_id=notice["id"], exiter=exiter,
+                effective_at=effective_at, effective_basis=procedure,
+                resolved_settlement=notice.get("resolved_settlement"),
+                procedure=procedure, own_refund_lines=deepcopy(own_lines),
+                policy_id=self.policy_id,
+            )
+            creds.append(priv)
+        return creds
+
+    def party_record_view(self, player: str) -> dict:
+        """离席后分别重开某一方的交易记录：返回该方可见记录与被锁定的凭据占位。"""
+        party_treaties = {
+            tid for tid, t in self.treaties.items() if player in t.get("parties", [])
+        }
+        party_sids = {
+            s["id"] for s in self.settlements_def.values()
+            if any(tid in party_treaties for tid in s.get("treaty_ids", []))
+        }
+        visible: list[dict] = []
+        locked_credentials: list[dict] = []
+        for rec in sorted(self.records, key=lambda r: r["seq"]):
+            if rec["kind"] == "exit_credential":
+                if player in rec.get("visible_to", []):
+                    visible.append(rec)
+                else:
+                    locked_credentials.append({
+                        "record_id": rec["id"],
+                        "credential_id": rec.get("credential_id"),
+                        "visibility": rec.get("visibility"),
+                        "visible_to": rec.get("visible_to"),
+                        "title": rec["title"],
+                        "locked_for": player,
+                    })
+                continue
+            relevant = (
+                rec.get("owner_player") == player
+                or rec.get("from_player") == player
+                or rec.get("to_player") == player
+                or rec.get("consent_player") == player
+                or rec.get("treaty_id") in party_treaties
+                or rec.get("settlement_id") in party_sids
+            )
+            if relevant:
+                visible.append(rec)
+        return {
+            "player": player,
+            "player_name": self.player_name(player),
+            "records": visible,
+            "locked_credentials": locked_credentials,
+        }
+
+    def classify_termination_procedure(self, player: str) -> dict:
+        """仅依据该方可见文字与实际退还筹码，判定本次解约适用哪套规程。
+
+        判定条件与 web/engine.js 的 ``classifyTerminationProcedure`` 逐行对应，
+        也写入 output/policy_comparison.json 的 judgment_rules。
+        """
+        view = self.party_record_view(player)
+        visible = view["records"]
+        refund_lines: list[dict] = []
+        for rec in visible:
+            if rec["kind"] == "escrow_refund" and rec.get("to_player") == player:
+                refund_lines.append({
+                    "record_id": rec["id"], "asset": rec["asset"],
+                    "asset_name": rec.get("asset_name") or self.asset_name(rec["asset"]),
+                    "qty": int(rec["qty"]), "from_player": rec.get("from_player"),
+                    "at": rec["public_time"],
+                })
+        escrow_cred = [
+            r for r in visible
+            if r["kind"] == "exit_credential"
+            and r.get("procedure") == POLICY_STAGED_ESCROW
+        ]
+        adjacent_terms = [
+            r for r in visible
+            if r["kind"] == "termination"
+            and r.get("effective_basis") == "adjacent_settlement_cutoff_rule"
+        ]
+        returned: dict[str, int] = {}
+        for line in refund_lines:
+            returned[line["asset"]] = returned.get(line["asset"], 0) + line["qty"]
+
+        text_evidence = [
+            {"record_id": r["id"], "kind": r["kind"], "title": r["title"],
+             "credential_id": r.get("credential_id"), "visibility": r.get("visibility")}
+            for r in visible
+            if r["kind"] in ("escrow_refund", "exit_credential", "termination", "termination_notice")
+        ]
+
+        if refund_lines or escrow_cred:
+            procedure = POLICY_STAGED_ESCROW
+            conditions = [
+                "可见记录中存在 escrow_refund 且接收方为本人（实际退还筹码）",
+                "或可见 exit_credential.procedure=staged_escrow_refund（凭据文字自述规程）",
+            ]
+            if not refund_lines:
+                conditions.append("注：凭据可见但本人名下无退款行（可能退款属于另一方）")
+        elif adjacent_terms:
+            procedure = POLICY_CONFIRM_NET
+            conditions = [
+                "可见 termination 记录的 effective_basis=adjacent_settlement_cutoff_rule",
+                "可见记录中没有任何 escrow_refund 入账给本人（生效前无资源退回）",
+            ]
+        else:
+            procedure = "unknown"
+            conditions = ["该方可见流水中缺少解约生效/退回证据，无法判定规程"]
+
+        return {
+            "player": player,
+            "player_name": self.player_name(player),
+            "procedure": procedure,
+            "rule": "visible_text_and_actual_returned_chips",
+            "conditions": conditions,
+            "text_evidence": text_evidence,
+            "returned_lines": refund_lines,
+            "returned_chips": returned,
+            "balance_after": deepcopy(self.ledger.balances.get(player, {})),
+            "locked_credentials": view["locked_credentials"],
+        }
+
+    def _apply_staged_exit(self, treaty: dict, notice: dict, when: str) -> dict:
+        """P2：通知送达时点即时退回托管缴存、登记即时解约与分级凭据。"""
+        treaty_id = treaty["id"]
+        target = notice.get("resolved_settlement")
+        sdef = self.settlements_def.get(target or "")
+        round_no = sdef.get("round", 1) if sdef else 1
+        bucket = self.staged.get(treaty_id)
+        refund_lines: list[dict] = []
+
+        if bucket:
+            for dep in bucket["deposits"]:
+                self.ledger.transfer(
+                    bucket["escrow"], dep["depositor"], dep["asset"], dep["qty"]
+                )
+                rrec = self.add_record(
+                    "escrow_refund", dep["depositor"], when,
+                    f"[托管即时退回] {self.asset_name(dep['asset'])}×{dep['qty']} "
+                    f"由托管账户 {bucket['escrow']} 原路退回 "
+                    f"{self.player_name(dep['depositor'])}（{treaty_id} 反悔退场）",
+                    treaty_id=treaty_id, escrow=bucket["escrow"],
+                    asset=dep["asset"], asset_name=self.asset_name(dep["asset"]),
+                    qty=int(dep["qty"]), from_player=bucket["escrow"],
+                    to_player=dep["depositor"], original_owner=dep["depositor"],
+                    reverses_record_id=dep["record_id"],
+                    policy_id=self.policy_id, status="refunded",
+                    round_no=round_no,
+                )
+                self.add_reclaim(when, {
+                    "asset": dep["asset"], "qty": dep["qty"],
+                    "original_owner": dep["depositor"],
+                    "current_holder": dep["depositor"],
+                    "reason": "阶段托管解约：可撤销缴存在退场时点原路退回，资源必须回到原主",
+                    "related_record_id": rrec["id"],
+                    "source": "staged_escrow_refund",
+                })
+                refund_lines.append({
+                    "asset": dep["asset"],
+                    "asset_name": self.asset_name(dep["asset"]),
+                    "qty": int(dep["qty"]),
+                    "owner": dep["depositor"],
+                    "record_id": rrec["id"],
+                })
+
+        self.treaty_state[treaty_id]["status"] = "terminated"
+        term = self.add_record(
+            "termination", notice["by"], when,
+            f"提前解约即时生效于送达时点 {when[11:16]}：《{treaty['title']}》按 "
+            f"{self.policy_id} 规程退场，阶段托管资源已原路退回",
+            treaty_id=treaty_id, settlement_id=target,
+            affected_settlement=target, notice_id=notice["id"],
+            clause_id=treacy_clause_id(treaty),
+            transferred_qty=0, round_no=round_no,
+            effective_at=when,
+            effective_basis="escrow_refund_immediate",
+            procedure=self.policy_id,
+            refund_lines=deepcopy(refund_lines),
+            policy_id=self.policy_id,
+        )
+        if target:
+            self.session_terminated_at = target
+            self.early_exits[target] = {
+                "at": when, "notice_id": notice["id"], "treaty_ids": [treaty_id],
+            }
+        self.issue_exit_credentials(
+            treaty, notice, when, self.policy_id, refund_lines, round_no
+        )
+        return term
+
+    # ------------------------------------------------------------------ #
     # 提前解约与相邻生效期限裁决
     # ------------------------------------------------------------------ #
 
@@ -166,7 +520,9 @@ class Session:
                 return s["id"]
         return None
 
-    def deliver_termination_notice(self, treaty_id: str, by: str, public_time: str) -> dict:
+    def deliver_termination_notice(
+        self, treaty_id: str, by: str, public_time: str, reason: str | None = None
+    ) -> dict:
         treaty = self.treaties.get(treaty_id)
         if treaty is None:
             raise TreatyError(f"未知条约：{treaty_id}")
@@ -179,21 +535,27 @@ class Session:
             "time": public_time,
             "resolved_settlement": target,
             "rule": clause.get("rule", "first_settlement_with_cutoff_at_or_after_notice"),
+            "reason": reason,
         }
         self.notices.append(notice)
-        return self.add_record(
+        reason_text = f"（理由：{reason}）" if reason else ""
+        notice_rec = self.add_record(
             "termination_notice", by, public_time,
-            f"{self.player_name(by)} 就《{treaty['title']}》送达提前解约通知",
+            f"{self.player_name(by)} 就《{treaty['title']}》送达提前解约通知{reason_text}",
             treaty_id=treaty_id,
             notice_id=notice["id"],
             resolved_settlement=target,
             clause_id=clause.get("clause_id"),
+            reason=reason,
             resolution=(
                 f"按条款 {clause.get('clause_id', 'EC')}：该通知影响结算 {target}"
                 if target
                 else "通知晚于全部结算截止，无可影响的结算"
             ),
         )
+        if self.policy.get("termination") == "escrow_refund_immediate":
+            self._apply_staged_exit(treaty, notice, public_time)
+        return notice_rec
 
     # ------------------------------------------------------------------ #
     # 结算（双人条约 / 相邻期限）
@@ -219,6 +581,30 @@ class Session:
         self.settlement_state[settlement_id] = runtime
 
         targeting = [n for n in self.notices if n["resolved_settlement"] == settlement_id]
+
+        early = self.early_exits.get(settlement_id)
+        if early:
+            runtime["status"] = "skipped_early_refund_exit"
+            runtime["early_exit_at"] = early["at"]
+            self.add_record(
+                "settlement", "SYSTEM", when,
+                f"结算 {settlement_id} 跳过：{early['at'][11:16]} 反悔通知已按阶段托管退回规程"
+                f"即时生效，已缴存资源原路退回，本结算不再履行待交换条件",
+                settlement_id=settlement_id, status=runtime["status"],
+                early_exit_at=early["at"], round_no=round_no,
+            )
+            for tid in runtime["treaty_ids"]:
+                tstate = self.treaty_state[tid]
+                tstate["status"] = "skipped_session_terminated"
+                self.add_record(
+                    "session_closed", "SYSTEM", when,
+                    f"《{self.treaties[tid]['title']}》已于 {early['at'][11:16]} 即时退场，"
+                    f"结算 {settlement_id} 关闭（零新增交割）",
+                    treaty_id=tid, settlement_id=settlement_id, round_no=round_no,
+                )
+            report = self._finalize_settlement_report(runtime)
+            self.reports[settlement_id] = report
+            return report
 
         if self.session_terminated_at and self._settlement_order_index(self.session_terminated_at) < self._settlement_order_index(settlement_id):
             runtime["status"] = "skipped_session_terminated"
@@ -252,14 +638,28 @@ class Session:
             for tid in runtime["treaty_ids"]:
                 treaty = self.treaties[tid]
                 self.treaty_state[tid]["status"] = "terminated"
+                term_fields: dict[str, Any] = {}
+                if self.policy.get("credentials"):
+                    term_fields = {
+                        "effective_at": when,
+                        "effective_basis": "adjacent_settlement_cutoff_rule",
+                        "procedure": self.policy_id,
+                        "policy_id": self.policy_id,
+                    }
                 self.add_record(
                     "termination", notice["by"], when,
-                    f"提前解约生效于 {settlement_id}：《{treaty['title']}》待履行交换条件取消，不发生交割",
+                    f"提前解约生效于 {settlement_id}（{when[11:16]}）：《{treaty['title']}》"
+                    f"待履行交换条件取消，不发生交割",
                     treaty_id=tid, settlement_id=settlement_id,
                     affected_settlement=settlement_id, notice_id=notice["id"],
                     clause_id=treacy_clause_id(treaty),
                     transferred_qty=0, round_no=round_no,
+                    **term_fields,
                 )
+                if self.policy.get("credentials"):
+                    self.issue_exit_credentials(
+                        treaty, notice, when, self.policy_id, [], round_no
+                    )
             report = self._finalize_settlement_report(runtime)
             self.reports[settlement_id] = report
             return report
@@ -363,6 +763,7 @@ class Session:
             "reclaims": [r for r in self.reclaims if r.get("settlement_id") == runtime["id"]],
             "breach_ids": list(runtime["breach_ids"]),
             "terminated": runtime["status"] == "termination_settlement",
+            "early_exit_at": runtime.get("early_exit_at"),
         }
 
     # ------------------------------------------------------------------ #
@@ -445,6 +846,10 @@ class Session:
 
         if mode == "simultaneous":
             return self._ring_simultaneous(ring_def, minring, run_id, when, round_no)
+        if mode == "net":
+            return self._ring_net(ring_def, minring, run_id, when, round_no)
+        if mode == "escrow":
+            return self._ring_escrow(ring_def, minring, run_id, when, round_no)
         if mode == "split_return":
             return self._ring_split_return(ring_def, minring, run_id, when, round_no, bridge)
         raise TreatyError(f"未知清算模式：{mode}")
@@ -533,6 +938,255 @@ class Session:
         report["breach_ids"] = []
         self.reports[run_id] = report
         return report
+
+    def _ring_net(self, ring_def, minring, run_id, when, round_no) -> dict:
+        """同时净额交割：先按资产聚合净头寸，再只过净腿（3 条）。
+
+        与 simultaneous 的差别：simultaneous 对 6 条毛腿做原子批次
+        （环内循环流靠批次净头寸校验解开）；net 先把同一资产的循环流
+        抵消为净差额，直接严格划转 3 条净腿，过账次数最少。
+        """
+        legs = ring_legs(minring)
+        net_legs, net_summary = net_position_legs(legs)
+        inv_check = verify_minimal_ring_inventory(self.ledger, minring)
+
+        try:
+            self.ledger.assert_batch_feasible(net_legs)
+            feasible = True
+            shortage = None
+        except Exception as exc:
+            feasible = False
+            shortage = self._classify_ring_shortage(minring, exc)
+
+        report: dict[str, Any] = {
+            "ring_run_id": run_id,
+            "ring_id": ring_def["id"],
+            "mode": "net",
+            "cycle": minring["cycle"],
+            "round": round_no,
+            "public_time": when,
+            "inventory_check": inv_check,
+            "netting": {"net_legs": net_legs, "by_asset": net_summary},
+            "delivered": [],
+            "deposits": [],
+            "refunds": [],
+            "reclaims": [],
+            "rollbacks": [],
+            "failed_contracts": [],
+        }
+
+        if not feasible:
+            fc_id = shortage["contract_id"] if shortage else minring["cycle"][0]
+            owner = shortage["owner"] if shortage else "SYSTEM"
+            shortfall = shortage["shortfall"] if shortage else None
+            self.add_record(
+                "ring_failed", owner, when,
+                f"同时净额交割拒绝环 {ring_def['id']}：{shortfall and shortfall['asset']} "
+                f"净头寸缺货（需 {shortfall and shortfall['required']}，仅有 "
+                f"{shortfall and shortfall['available']}），整环原子失败、零交割",
+                ring_id=ring_def["id"], ring_run_id=run_id,
+                failed_contract_id=fc_id, shortfall=shortfall,
+                mode="net", round_no=round_no,
+            )
+            if shortfall:
+                breach_rec = self.add_record(
+                    "breach", owner, when,
+                    f"违约归入第 {round_no} 轮：净额清算环 {ring_def['id']} 中 "
+                    f"{self.player_name(owner)} 缺 {self.asset_name(shortfall['asset'])}"
+                    f"（需 {shortfall['required']}，仅有 {shortfall['available']}）",
+                    ring_id=ring_def["id"], ring_run_id=run_id,
+                    contract_id=fc_id, round_no=round_no,
+                    breach_of=fc_id, reason="ring_shortage",
+                    shortfall=shortfall, failed_contract_transferred=0,
+                )
+                self.breaches.append(breach_rec)
+            report["status"] = "rejected_shortage"
+            report["failed_contracts"] = [self._zero_half_failure(fc_id, owner, shortfall, "net")]
+            report["breach_ids"] = [b["id"] for b in self.breaches if b.get("ring_run_id") == run_id]
+            self.reports[run_id] = report
+            return report
+
+        for leg in net_legs:
+            self.ledger.transfer(leg["from"], leg["to"], leg["asset"], leg["qty"])
+            rec = self.add_record(
+                "delivery", leg["from"], when,
+                f"[同时净额交割] {self.player_name(leg['from'])} 净交割 "
+                f"{self.asset_name(leg['asset'])}×{leg['qty']} → {self.player_name(leg['to'])}"
+                f"（毛环已净额抵消，归属 {leg.get('contract_id')}）",
+                ring_id=ring_def["id"], ring_run_id=run_id,
+                contract_id=leg.get("contract_id"), leg_id=leg.get("leg_id"),
+                asset=leg["asset"], asset_name=self.asset_name(leg["asset"]),
+                qty=int(leg["qty"]), from_player=leg["from"], to_player=leg["to"],
+                status="delivered", settlement_mode="net_settlement",
+                netted=True, round_no=round_no,
+            )
+            report["delivered"].append(self._ring_line(rec, leg, ring_def["id"], run_id))
+        report["status"] = "settled_net"
+        report["breach_ids"] = []
+        self.reports[run_id] = report
+        return report
+
+    def _ring_escrow(self, ring_def, minring, run_id, when, round_no) -> dict:
+        """托管交割：净腿先逐笔缴存到环批次托管账户，全部缴存成功后再释放。
+
+        释放前任一缴存因缺货失败：已缴存部分按缴存逆序原路退回，
+        失败合同仍为零转移半份资源（释放一条腿都不发生）。
+        """
+        legs = ring_legs(minring)
+        net_legs, net_summary = net_position_legs(legs)
+        inv_check = verify_minimal_ring_inventory(self.ledger, minring)
+        escrow_acct = f"ESCROW_RUN_{self.ring_run_count:02d}"
+        self.account_names[escrow_acct] = f"环批次 {run_id} 托管账户"
+
+        report: dict[str, Any] = {
+            "ring_run_id": run_id,
+            "ring_id": ring_def["id"],
+            "mode": "escrow",
+            "cycle": minring["cycle"],
+            "round": round_no,
+            "public_time": when,
+            "inventory_check": inv_check,
+            "escrow_account": escrow_acct,
+            "netting": {"net_legs": net_legs, "by_asset": net_summary},
+            "delivered": [],
+            "deposits": [],
+            "refunds": [],
+            "reclaims": [],
+            "rollbacks": [],
+            "failed_contracts": [],
+        }
+
+        deposits: list[dict] = []
+        failure_exc: Exception | None = None
+        cycle_order = {cid: i for i, cid in enumerate(minring["cycle"])}
+        deposit_order = sorted(
+            net_legs,
+            key=lambda l: (cycle_order.get(l.get("contract_id"), 99), l["asset"], l["from"]),
+        )
+        for leg in deposit_order:
+            try:
+                self.ledger.transfer(leg["from"], escrow_acct, leg["asset"], leg["qty"])
+            except Exception as exc:  # InsufficientStock
+                failure_exc = exc
+                break
+            rec = self.add_record(
+                "escrow_deposit", leg["from"], when,
+                f"[托管缴存] {self.player_name(leg['from'])} 将净额 "
+                f"{self.asset_name(leg['asset'])}×{leg['qty']} 存入 {escrow_acct}"
+                f"（环批次 {run_id}；释放前失败即原路退回）",
+                ring_id=ring_def["id"], ring_run_id=run_id,
+                contract_id=leg.get("contract_id"), leg_id=leg.get("leg_id"),
+                asset=leg["asset"], asset_name=self.asset_name(leg["asset"]),
+                qty=int(leg["qty"]), from_player=leg["from"], to_player=escrow_acct,
+                escrow=escrow_acct, policy_id="ring_escrow", revocable=True,
+                status="deposited", round_no=round_no,
+            )
+            line = {
+                "record_id": rec["id"], "contract_id": leg.get("contract_id"),
+                "asset": leg["asset"], "asset_name": self.asset_name(leg["asset"]),
+                "qty": int(leg["qty"]), "depositor": leg["from"],
+                "escrow": escrow_acct,
+            }
+            report["deposits"].append(line)
+            deposits.append({"leg": leg, "record_id": rec["id"]})
+
+        if failure_exc is not None:
+            shortage = self._classify_ring_shortage(minring, failure_exc)
+            fc_id = shortage["contract_id"] if shortage else minring["cycle"][0]
+            owner = shortage["owner"] if shortage else "SYSTEM"
+            shortfall = shortage["shortfall"] if shortage else None
+
+            for dep in reversed(deposits):
+                leg = dep["leg"]
+                self.ledger.transfer(escrow_acct, leg["from"], leg["asset"], leg["qty"])
+                rrec = self.add_record(
+                    "escrow_refund", leg["from"], when,
+                    f"[托管退回] 环批次 {run_id} 释放前失败，"
+                    f"{self.asset_name(leg['asset'])}×{leg['qty']} 从 {escrow_acct} "
+                    f"原路退回 {self.player_name(leg['from'])}",
+                    ring_id=ring_def["id"], ring_run_id=run_id,
+                    contract_id=leg.get("contract_id"),
+                    asset=leg["asset"], asset_name=self.asset_name(leg["asset"]),
+                    qty=int(leg["qty"]), from_player=escrow_acct,
+                    to_player=leg["from"], original_owner=leg["from"],
+                    escrow=escrow_acct, reverses_record_id=dep["record_id"],
+                    status="refunded", round_no=round_no,
+                )
+                rcl = self.add_reclaim(when, {
+                    "asset": leg["asset"], "qty": leg["qty"],
+                    "original_owner": leg["from"], "current_holder": leg["from"],
+                    "reason": "托管环释放前失败：已缴存资源必须原主收回",
+                    "related_record_id": rrec["id"], "source": "escrow_ring_refund",
+                })
+                report["refunds"].append({
+                    "record_id": rrec["id"], "reverses_record_id": dep["record_id"],
+                    "asset": leg["asset"], "qty": int(leg["qty"]),
+                    "return_to": leg["from"], "reclaim_id": rcl["id"],
+                })
+                report["reclaims"].append(rcl["id"])
+
+            self.add_record(
+                "ring_failed", owner, when,
+                f"托管交割环 {ring_def['id']} 在缴存阶段失败：{shortfall and shortfall['asset']} "
+                f"缺货，释放未开始；已缴存 {len(deposits)} 笔全部原路退回，失败合同零转移",
+                ring_id=ring_def["id"], ring_run_id=run_id,
+                failed_contract_id=fc_id, shortfall=shortfall,
+                mode="escrow", round_no=round_no,
+            )
+            if shortfall:
+                breach_rec = self.add_record(
+                    "breach", owner, when,
+                    f"违约归入第 {round_no} 轮：托管环 {ring_def['id']} 中 "
+                    f"{self.player_name(owner)} 缺 {self.asset_name(shortfall['asset'])}"
+                    f"（需 {shortfall['required']}，仅有 {shortfall['available']}）",
+                    ring_id=ring_def["id"], ring_run_id=run_id,
+                    contract_id=fc_id, round_no=round_no,
+                    breach_of=fc_id, reason="ring_shortage",
+                    shortfall=shortfall, failed_contract_transferred=0,
+                )
+                self.breaches.append(breach_rec)
+            report["status"] = "rejected_escrow_refunded"
+            report["failed_contracts"] = [self._zero_half_failure(fc_id, owner, shortfall, "escrow")]
+            report["breach_ids"] = [b["id"] for b in self.breaches if b.get("ring_run_id") == run_id]
+            report["escrow_balance_after"] = deepcopy(self.ledger.balances.get(escrow_acct, {}))
+            self.reports[run_id] = report
+            return report
+
+        for dep in deposits:
+            leg = dep["leg"]
+            release_leg = {**leg, "from": escrow_acct, "to": leg["to"]}
+            self.ledger.transfer(escrow_acct, leg["to"], leg["asset"], leg["qty"])
+            rec = self.add_record(
+                "delivery", "SYSTEM", when,
+                f"[托管交割·释放] {escrow_acct} 向 {self.player_name(leg['to'])} "
+                f"释放 {self.asset_name(leg['asset'])}×{leg['qty']}"
+                f"（缴存 {dep['record_id']} 对应净额腿）",
+                ring_id=ring_def["id"], ring_run_id=run_id,
+                contract_id=leg.get("contract_id"), leg_id=leg.get("leg_id"),
+                asset=leg["asset"], asset_name=self.asset_name(leg["asset"]),
+                qty=int(leg["qty"]), from_player=escrow_acct, to_player=leg["to"],
+                status="delivered", settlement_mode="escrow_release",
+                netted=True, round_no=round_no,
+            )
+            report["delivered"].append(self._ring_line(rec, release_leg, ring_def["id"], run_id))
+        report["status"] = "settled_escrow"
+        report["breach_ids"] = []
+        report["escrow_balance_after"] = deepcopy(self.ledger.balances.get(escrow_acct, {}))
+        self.reports[run_id] = report
+        return report
+
+    @staticmethod
+    def _zero_half_failure(fc_id: str, owner: str, shortfall: dict | None, mode: str) -> dict:
+        return {
+            "contract_id": fc_id,
+            "owner_player": owner,
+            "shortfall": shortfall,
+            "transferred_qty": 0,
+            "transferred_legs": 0,
+            "mode": mode,
+            "rule": "失败合同不转移半份资源：整约/整批原子失败，任何一条腿都不交割；"
+                    "托管模式下已缴存部分在释放前全额原路退回",
+        }
 
     def _classify_ring_shortage(self, minring: dict, exc: Exception) -> dict | None:
         msg = str(exc)
@@ -857,8 +1511,17 @@ class Session:
             kind = action["action"]
             if kind == "sign":
                 self.sign(action["treaty"], action["player"], action["time"])
+            elif kind == "extension_consent":
+                self.grant_extension(action["treaty"], action["player"], action["time"])
+            elif kind == "stage_deposit":
+                self.stage_deposit(
+                    action["treaty"], action["time"], player=action.get("player")
+                )
             elif kind == "terminate_notice":
-                self.deliver_termination_notice(action["treaty"], action["by"], action["time"])
+                self.deliver_termination_notice(
+                    action["treaty"], action["by"], action["time"],
+                    reason=action.get("reason"),
+                )
             elif kind == "settle":
                 self.settle(action["settlement"], action.get("time"))
             elif kind == "pledge_collateral":
@@ -884,6 +1547,8 @@ class Session:
             "key": self.spec.get("key"),
             "title": self.spec.get("title"),
             "input_hash": self.input_hash,
+            "policy_id": self.policy_id,
+            "policy": self.policy,
             "balances": self.ledger.balances,
             "records": self.records,
             "breaches": self.breaches,
@@ -894,6 +1559,9 @@ class Session:
             "treaty_state": self.treaty_state,
             "session_terminated_at": self.session_terminated_at,
             "seq": self.seq,
+            "credentials": [
+                r for r in self.records if r["kind"] == "exit_credential"
+            ],
         }
 
     def to_save_envelope(self, saved_at: str) -> dict:
@@ -918,14 +1586,20 @@ class Session:
                 "ring_run_count": self.ring_run_count,
                 "session_terminated_at": self.session_terminated_at,
                 "reclaim_seq": self._reclaim_seq,
+                "credential_seq": self._credential_seq,
+                "staged": self.staged,
+                "early_exits": self.early_exits,
+                "account_names": self.account_names,
+                "policy_id": self.policy_id,
             },
         }
 
     @classmethod
     def from_save_envelope(cls, envelope: dict) -> "Session":
         spec = envelope["input_spec"]
-        session = cls(spec)
         state = envelope["state"]
+        policy_id = state.get("policy_id")
+        session = cls(spec, policy=policy_id) if policy_id else cls(spec)
         session.ledger = Ledger(state["balances"])
         session.seq = state["seq"]
         session.records = state["records"]
@@ -938,6 +1612,14 @@ class Session:
         session.ring_run_count = state.get("ring_run_count", 0)
         session.session_terminated_at = state.get("session_terminated_at")
         session._reclaim_seq = state.get("reclaim_seq", len(session.reclaims))
+        session._credential_seq = state.get(
+            "credential_seq",
+            len([r for r in session.records if r.get("kind") == "exit_credential"]),
+        )
+        session.staged = state.get("staged", {})
+        session.early_exits = state.get("early_exits", {})
+        if state.get("account_names"):
+            session.account_names.update(state["account_names"])
         session.breaches = [r for r in session.records if r["kind"] == "breach"]
         return session
 
@@ -947,5 +1629,5 @@ def treacy_clause_id(treaty: dict) -> str | None:
     return clause.get("clause_id") if clause else None
 
 
-def run_spec(spec: dict) -> Session:
-    return Session(spec).run_script()
+def run_spec(spec: dict, policy: str | dict | None = None) -> Session:
+    return Session(spec, policy=policy).run_script()

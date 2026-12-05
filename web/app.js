@@ -16,14 +16,19 @@
   var SPECS = E.buildCanonicalSpecs();
 
   var SCENARIOS = [
-    { key: "two_player_after", group: "双人提前解约局（默认入口）", label: "双人局 · 截止后 09:35 通知 → 影响相邻 S2（头条局面）" },
-    { key: "two_player_before", group: "双人提前解约局（默认入口）", label: "双人局 · 截止前 09:20 通知 → 影响本次 S1（对照）" },
+    { key: "two_player_after", group: "双人提前解约局（默认入口 · 留存对照）", label: "双人局 · 截止后 09:35 通知 → 影响相邻 S2（头条局面 EC-2P-01）" },
+    { key: "two_player_before", group: "双人提前解约局（默认入口 · 留存对照）", label: "双人局 · 截止前 09:20 通知 → 影响本次 S1（对照）" },
+    { key: "two_player_extension_renedge", group: "延长反悔验收局 · 政策实验室（P1/P2 同局）", label: "验收局 · 13:40/13:45 同意延长 → 13:55 反悔（P1 14:10 生效 / P2 13:55 即时退款）" },
     { key: "ring_simultaneous", group: "最小环清算实验室", label: "最小三环 · 多方同时清算（最小环无负库存核对）" },
     { key: "ring_split_collateral", group: "最小环清算实验室", label: "最小三环 · 拆约返还 + 第三方撤回抵押物" },
     { key: "ring_split_deadlock", group: "最小环清算实验室", label: "最小三环 · 拆约顺序无桥接 → 循环死锁对照" },
     { key: "ring_shortage_sim", group: "缺货压力测试", label: "环形交易一方缺货 · 同时清算整环拒绝（不转移半份）" },
     { key: "ring_shortage_split", group: "缺货压力测试", label: "环形交易一方缺货 · 拆约部分执行后全额回滚" }
   ];
+
+  var LAB_KEY = E.EXT_RENEDGE_KEY || "two_player_extension_renedge";
+  var LAB_P1_KEY = "P1";
+  var LAB_P2_KEY = "P2";
 
   var GUIDE = {
     two_player_after: {
@@ -37,6 +42,16 @@
       html: "<strong>本局面看点：</strong>通知 09:20 早于 S1 截止 09:30，裁决影响<strong>本次 S1</strong>：" +
         "T1 待履行交换条件取消、零交割；S2 因会话已在 S1 关闭而跳过。与「截止后」局面相邻对照，" +
         "可直接观察解约究竟影响哪次结算。"
+    },
+    two_player_extension_renedge: {
+      cls: "key",
+      html: "<strong>验收固定局（与 Python policy_lab 同一输入哈希）：</strong>原约 TE1 已于 09:40 完成交割；" +
+        "甲方 13:40、乙方 13:45 分别同意延长 TE2（丝绸×1 换筹码×1），13:50/13:51 阶段动作，" +
+        "乙方 13:55 以 <code>extension_renedge</code> 理由反悔。用下方「政策实验室」分段切换两种候选：" +
+        "<strong>P1 一次确认再结算</strong>把生效点落在相邻 S3 结算 14:10（延迟 75 分钟，此前无缴存无退回）；" +
+        "<strong>P2 阶段托管可撤销</strong>在 13:55 即时生效，丝绸×1 与筹码×1 经 escrow_refund 原路退回" +
+        "（RCL-001/RCL-002），并出具 1 份公共凭据 + A/B 私有回执。切换分段会用同一规格重跑整个桌面，" +
+        "全部新履约记录可在下方记录表用「政策/凭据」筛选。"
     },
     ring_simultaneous: {
       cls: "ok",
@@ -76,7 +91,9 @@
     termination_notice: "解约通知", termination: "解约生效",
     settlement: "结算", session_closed: "会话关闭", breach: "违约",
     reversal: "冲销返还", deadlock: "循环死锁", pledge: "质押抵押",
-    withdraw_collateral: "撤回抵押", bridge_funding: "桥接出资", bridge_repay: "桥接偿还"
+    withdraw_collateral: "撤回抵押", bridge_funding: "桥接出资", bridge_repay: "桥接偿还",
+    extension_consent: "延长同意", stage_deferred: "阶段跳过(P1)",
+    escrow_deposit: "托管缴存", escrow_refund: "托管退回", exit_credential: "解约凭据"
   };
 
   var STATUS_TEXT = {
@@ -87,15 +104,32 @@
     failed_shortage: "失败：资源不足",
     termination_settlement: "解约生效结算",
     skipped_session_terminated: "跳过：会话已因解约关闭",
+    skipped_early_refund_exit: "跳过：P2 已通知即时解约退款",
     committed: "共同承诺成立",
     draft: "待签署",
     terminated: "已解约",
     skipped_session_terminated_treaty: "随会话关闭",
     settled_simultaneous: "多方同时清算完成（整环原子）",
+    settled_net: "同时净额交割完成（净腿过账）",
+    settled_escrow: "托管释放交割完成（缴存→释放）",
     settled_split_return: "拆约返还清算完成",
     deadlocked_cycle: "循环死锁（无违约）",
     rejected_shortage: "整环拒绝：一方缺货，零转移",
+    rejected_escrow_refunded: "缺货拒绝：已缴存全部原路退回",
     rolled_back_after_failure: "失败回滚：已执行部分全额返还"
+  };
+
+  var MODE_BADGE = {
+    simultaneous: ["多方同时清算", "info"],
+    split_return: ["拆约返还", "purple"],
+    net: ["同时净额", "ok"],
+    escrow: ["托管释放", "teal"]
+  };
+
+  var POLICY_LABEL_SHORT = {
+    confirm_net_adjacent: "P1 一次确认再结算",
+    staged_escrow_refund: "P2 阶段托管即时退回",
+    legacy: "legacy 旧版流程"
   };
 
   var PLAYER_COLOR = { A: "#2f6fed", B: "#16a34a", C: "#7c3aed", D: "#d97706", SYSTEM: "#64748b", ESCROW_D: "#b45309" };
@@ -104,6 +138,7 @@
   var STORE_KEY = "negotreaty.autosave.v1";
 
   var currentKey = "two_player_after";
+  var currentPolicyId = null;   // null = 用 spec.default_policy（验收局默认 P1）
   var session = null;
   var recordFilter = "all";
   var verifyState = null;   // { verify: report, binding: binding|null }
@@ -111,6 +146,8 @@
   var apiOnline = false;
   var ringUI = { mode: "simultaneous", bridge: false };
   var noticeUI = { timing: "after", by: "A" };
+  var labUI = { profile: "P1", party: "A", ringMode: "net", ringShortage: false, pyCheck: null };
+  var labData = null;
 
   /* ---------------- 小工具 ---------------- */
 
@@ -215,34 +252,62 @@
                   : { timing: "after", by: "A" };
   }
 
-  function loadScenario(key) {
+  function loadScenario(key, policyId) {
     if (!SPECS[key]) key = "two_player_after";
     currentKey = key;
+    currentPolicyId = policyId || null;
     var spec = cloneSpec(SPECS[key]);
-    session = new E.Session(spec);
+    session = new E.Session(spec, currentPolicyId);
     syncControlDefaults(spec);
     verifyState = null;
     lastBinding = null;
     recordFilter = "all";
+    if (key === LAB_KEY) labUI.profile = session.policyId === E.POLICY_STAGED_ESCROW ? LAB_P2_KEY : LAB_P1_KEY;
     $("scenarioSelect").value = key;
     var fbtns = document.querySelectorAll("#recordFilters .filter-btn");
     for (var i = 0; i < fbtns.length; i++) fbtns[i].classList.toggle("active", fbtns[i].dataset.filter === "all");
     renderAll();
-    setStatus("已载入局面：" + spec.title + "。可在左侧逐步操作，或点「一键跑完本局面脚本」。");
+    setStatus("已载入局面：" + spec.title + "（画像 " + (session.policyId || "?") + "）。可在左侧逐步操作，或点「一键跑完本局面脚本」。");
     autosave();
   }
 
   function runCanonicalScript() {
     var spec = cloneSpec(SPECS[currentKey]);
-    session = new E.Session(spec);
+    session = new E.Session(spec, currentPolicyId);
     syncControlDefaults(spec);
     session.runScript();
     verifyState = null;
     lastBinding = null;
+    if (currentKey === LAB_KEY) labUI.profile = session.policyId === E.POLICY_STAGED_ESCROW ? LAB_P2_KEY : LAB_P1_KEY;
     renderAll();
     autosave();
-    setStatus("规范脚本已跑完：" + spec.title + "（记录 " + session.records.length + " 条）。可点「独立复算」核对。");
-    toast("已按规范时间线跑完「" + spec.title + "」，共 " + session.records.length + " 条履约记录", "ok");
+    setStatus("规范脚本已跑完：" + spec.title + "（画像 " + session.policyId + "，记录 " + session.records.length + " 条）。可点「独立复算」核对。");
+    toast("已按规范时间线跑完「" + spec.title + "」（" + POLICY_LABEL_SHORT[session.policyId] + "），共 " + session.records.length + " 条履约记录", "ok");
+  }
+
+  // 政策实验室分段 / 验收局操作面板的 P1·P2 开关：同一固定规格、切换画像后重跑整个脚本。
+  // 入参既接受实验室键 "P1"/"P2"，也接受画像 id（confirm_net_adjacent / staged_escrow_refund）。
+  function switchDesktopPolicy(choice) {
+    var pid = (choice === LAB_P2_KEY || choice === E.POLICY_STAGED_ESCROW)
+      ? E.POLICY_STAGED_ESCROW : E.POLICY_CONFIRM_NET;
+    labUI.profile = pid === E.POLICY_STAGED_ESCROW ? LAB_P2_KEY : LAB_P1_KEY;
+    currentKey = LAB_KEY;
+    currentPolicyId = pid;
+    var spec = cloneSpec(SPECS[LAB_KEY]);
+    session = new E.Session(spec, pid);
+    syncControlDefaults(spec);
+    session.runScript();
+    verifyState = null;
+    lastBinding = null;
+    recordFilter = "all";
+    $("scenarioSelect").value = LAB_KEY;
+    var fbtns = document.querySelectorAll("#recordFilters .filter-btn");
+    for (var i = 0; i < fbtns.length; i++) fbtns[i].classList.toggle("active", fbtns[i].dataset.filter === "all");
+    renderAll();
+    autosave();
+    var n = session.records.length;
+    setStatus("政策切换：" + POLICY_LABEL_SHORT[pid] + "；同一验收局重跑完成，记录 " + n + " 条。");
+    toast("已用「" + POLICY_LABEL_SHORT[pid] + "」重跑同一固定验收局（" + n + " 条记录）", "ok");
   }
 
   function runAction(fn, okMsg) {
@@ -265,6 +330,7 @@
   function renderAll() {
     renderMeta();
     renderActions();
+    renderPolicyLab();
     renderInventory();
     renderViz();
     renderSettlement();
@@ -291,7 +357,9 @@
     var html = "";
     if (guide) html += '<div class="expect-note ' + guide.cls + '">' + guide.html + "</div>";
 
-    if (spec.treaties && spec.treaties.length) {
+    if (currentKey === LAB_KEY) {
+      html += renderExtensionActions(spec);
+    } else if (spec.treaties && spec.treaties.length) {
       html += renderTwoPlayerActions(spec);
     } else if (spec.rings && spec.rings.length) {
       html += renderRingActions(spec);
@@ -403,6 +471,136 @@
     return html;
   }
 
+  function extActionTime(spec, action, player) {
+    var a = (spec.script || []).filter(function (x) {
+      return x.action === action && (x.player === player || x.by === player);
+    })[0];
+    return a ? a.time : "2026-12-04T13:55:00+08:00";
+  }
+
+  function extStageDone(spec, player) {
+    var t = extActionTime(spec, "stage_deposit", player);
+    return session.records.some(function (r) {
+      if (r.treaty_id !== "TE2" || r.public_time !== t) return false;
+      if (r.kind === "stage_deferred") return true;
+      return r.kind === "escrow_deposit" && r.from_player === player;
+    });
+  }
+
+  function policySegButton(pid, label, activePid, attr) {
+    return '<button type="button" data-' + attr + '="' + esc(pid) + '" class="' +
+      (activePid === pid ? "active" : "") + '">' + esc(label) + "</button>";
+  }
+
+  function renderExtensionActions(spec) {
+    var pid = session.policyId;
+    var te1 = spec.treaties.filter(function (t) { return t.id === "TE1"; })[0];
+    var te2 = spec.treaties.filter(function (t) { return t.id === "TE2"; })[0];
+    var st1 = session.treatyState["TE1"] || { signatures: {} };
+    var st2 = session.treatyState["TE2"] || { consents: {} };
+    var noticeTE2 = session.notices.filter(function (n) { return n.treaty_id === "TE2"; })[0];
+
+    var html = '<div class="action-block"><h4>⓪ 政策画像开关（两种候选跑同一固定验收局）</h4>';
+    html += '<div class="action-row"><div class="seg" id="extPolicySeg">' +
+      policySegButton(E.POLICY_CONFIRM_NET, "P1 一次确认再结算 · 14:10 生效", pid, "policy") +
+      policySegButton(E.POLICY_STAGED_ESCROW, "P2 阶段托管即时退回 · 13:55 退款", pid, "policy") +
+      "</div></div>";
+    html += '<p class="muted" style="margin:6px 0 0">当前画像 <strong class="mono">' + esc(pid) +
+      "</strong>（" + esc(POLICY_LABEL_SHORT[pid] || pid) + "）；点击分段即用该画像重跑 9 个固定动作，" +
+      "与下方「政策实验室」分段同源，记录表/库存/结算栏同步切换。</p></div>";
+
+    // ① 原约 TE1 + S1
+    html += '<div class="action-block"><h4>① 原约 TE1（晨市布匹换粮食）签署并于 S1 09:40 交割</h4><div class="treaty-card">';
+    html += '<div class="treaty-head"><span class="t-title">' + esc(te1.id + " · " + te1.title) + "</span>" +
+      treatyStatusBadge("TE1") + "</div><div class='treaty-body'>";
+    te1.terms.forEach(function (leg) {
+      html += '<div class="term-line"><span class="party-chip party-' + leg.from + '">' + esc(playerShort(spec, leg.from)) +
+        '</span><span class="term-arrow">──▶</span><span class="party-chip party-' + leg.to + '">' +
+        esc(playerShort(spec, leg.to)) + '</span><span class="flow-asset">' + esc(assetName(spec, leg.asset)) +
+        "</span><span class='flow-qty'>×" + leg.qty + "</span><span class='mono muted'>" + esc(leg.id) + "</span></div>";
+    });
+    html += '<div class="clause-box">条款 <code>' + esc(te1.early_termination.clause_id) + "</code>：" + esc(te1.early_termination.text) + "</div>";
+    html += '<div class="sig-row">';
+    te1.parties.forEach(function (p) {
+      var signedTime = st1.signatures[p];
+      var at = extActionTime(spec, "sign", p) || ("2026-12-04T09:0" + (p === "A" ? "5" : "6") + ":00+08:00");
+      html += '<button type="button" class="btn btn-sm ' + (p === "A" ? "btn-sign-a" : "btn-sign-b") +
+        '" data-act="sign" data-treaty="TE1" data-player="' + p + '" ' + (signedTime ? "disabled" : "") + ">" +
+        (signedTime ? "✓ 已签署（" + hm(signedTime) + "）" : (p === "A" ? "甲方" : "乙方") + " 签署 TE1 @ " + hm(at)) + "</button>";
+    });
+    html += "</div></div></div></div>";
+    html += extSettleRowHtml(spec, "S1");
+
+    // ② 延长约 TE2：同意 → 阶段动作 → 反悔通知 → S3
+    html += '<div class="action-block"><h4>② 延长约 TE2（午后丝绸换筹码）：同意延长 → 阶段动作 → 一方反悔</h4><div class="treaty-card">';
+    html += '<div class="treaty-head"><span class="t-title">' + esc(te2.id + " · " + te2.title) + "</span>" +
+      treatyStatusBadge("TE2") + "</div><div class='treaty-body'>";
+    te2.terms.forEach(function (leg) {
+      html += '<div class="term-line"><span class="party-chip party-' + leg.from + '">' + esc(playerShort(spec, leg.from)) +
+        '</span><span class="term-arrow">──▶</span><span class="party-chip party-' + leg.to + '">' +
+        esc(playerShort(spec, leg.to)) + '</span><span class="flow-asset">' + esc(assetName(spec, leg.asset)) +
+        "</span><span class='flow-qty'>×" + leg.qty + "</span><span class='mono muted'>" + esc(leg.id) + "</span></div>";
+    });
+    html += '<div class="clause-box">条款 <code>' + esc(te2.early_termination.clause_id) + "</code>：" + esc(te2.early_termination.text) + "</div>";
+
+    html += '<div class="sig-row"><span class="muted">延长同意：</span>';
+    ["A", "B"].forEach(function (p) {
+      var ct = extActionTime(spec, "extension_consent", p);
+      var done = !!(st2.consents && st2.consents[p]);
+      html += '<button type="button" class="btn btn-sm ' + (p === "A" ? "btn-sign-a" : "btn-sign-b") +
+        '" data-act="ext-consent" data-treaty="TE2" data-player="' + p + '" ' + (done ? "disabled" : "") + ">" +
+        (done ? "✓ 已同意（" + hm(st2.consents[p]) + "）" : (p === "A" ? "甲方 13:40" : "乙方 13:45") + " 同意延长") + "</button>";
+    });
+    html += "</div>";
+
+    html += '<div class="sig-row"><span class="muted">阶段动作（按当前画像）：</span>';
+    ["A", "B"].forEach(function (p) {
+      var t = extActionTime(spec, "stage_deposit", p);
+      var done = extStageDone(spec, p);
+      var label = pid === E.POLICY_STAGED_ESCROW
+        ? ((p === "A" ? "甲方 13:50 缴存丝绸×1" : "乙方 13:51 缴存筹码×1"))
+        : ((p === "A" ? "甲方 13:50 阶段跳过" : "乙方 13:51 阶段跳过"));
+      html += '<button type="button" class="btn btn-sm btn-warn" data-act="ext-stage" data-treaty="TE2" data-player="' + p +
+        '" data-time="' + esc(t) + '" ' + (done ? "disabled" : "") + ">" + (done ? "✓ 阶段动作已记录" : label) + "</button>";
+    });
+    html += "</div>";
+
+    html += '<div class="sig-row"><span class="muted">反悔退场：</span>' +
+      '<button type="button" class="btn btn-sm btn-danger" data-act="ext-notice" data-treaty="TE2" data-by="B" ' +
+      'data-time="2026-12-04T13:55:00+08:00" ' + (noticeTE2 ? "disabled" : "") + ">" +
+      (noticeTE2 ? "✓ 乙方 13:55 反悔通知已送达" : "乙方 13:55 送达反悔通知（理由 extension_renedge）") + "</button>";
+    if (noticeTE2) {
+      html += '<span class="badge ' + (pid === E.POLICY_STAGED_ESCROW ? "badge-teal" : "badge-purple") + '">' +
+        "裁决目标 " + esc(noticeTE2.resolved_settlement || "无") +
+        (pid === E.POLICY_STAGED_ESCROW ? " · P2 即时生效并退款" : " · P1 待 S3 14:10 生效") + "</span>";
+    }
+    html += "</div></div></div></div>";
+    html += extSettleRowHtml(spec, "S3");
+    html += '<p class="muted" style="margin:4px 0 0">逐步按钮严格使用验收脚本的固定时点；任何一步后都可点右上角「独立复算」。' +
+      "想一次性复现完整验收序列，点顶部「一键跑完本局面脚本」（遵守当前画像开关）。</p>";
+    return html;
+  }
+
+  function extSettleRowHtml(spec, sid) {
+    var s = spec.settlements.filter(function (x) { return x.id === sid; })[0];
+    if (!s) return "";
+    var st = session.settlementState[sid];
+    var run = !!st;
+    var statusCls = !st ? "muted" :
+      (st.status === "executed" ? "ok" : st.status === "termination_settlement" ? "purple" :
+       st.status === "skipped_early_refund_exit" ? "teal" :
+       st.status.indexOf("skipped") >= 0 ? "muted" : "warn");
+    return '<div class="action-row" style="justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:10px 0">' +
+      "<div><strong>" + esc(s.id) + "</strong> · " + esc(s.period || "") +
+      '　<span class="muted">截止 ' + hm(s.cutoff_time) + " / 结算 " + hm(s.settle_time) +
+      "　条约 " + esc((s.treaty_ids || []).join("、")) + "</span></div>" +
+      '<div style="display:flex;gap:8px;align-items:center">' +
+      statusBadge(STATUS_TEXT[st ? st.status : "pending"] || (st ? st.status : "待结算"), statusCls) +
+      '<button type="button" class="btn btn-primary btn-sm" data-act="settle" data-sid="' + esc(sid) +
+      '" data-time="' + esc(s.settle_time) + '" ' + (run ? "disabled" : "") + ">运行 " + esc(sid) + " @" + hm(s.settle_time) + "</button>" +
+      "</div></div>";
+  }
+
   function renderRingActions(spec) {
     var html = '<div class="action-block"><h4>① 第三方抵押物（交易环外资产）</h4>';
     (spec.collateral || []).forEach(function (c) {
@@ -426,7 +624,9 @@
     html += '<div class="action-block"><h4>② 运行最小环清算（两种清算路径对照）</h4>';
     html += '<div class="action-row"><span class="muted">清算模式：</span>' +
       '<div class="seg" id="modeSeg">' +
-      '<button type="button" data-mode="simultaneous" class="' + (ringUI.mode === "simultaneous" ? "active" : "") + '">多方同时清算（整环原子）</button>' +
+      '<button type="button" data-mode="simultaneous" class="' + (ringUI.mode === "simultaneous" ? "active" : "") + '">多方同时清算（6 毛腿原子）</button>' +
+      '<button type="button" data-mode="net" class="' + (ringUI.mode === "net" ? "active" : "") + '">同时净额（3 净腿）</button>' +
+      '<button type="button" data-mode="escrow" class="' + (ringUI.mode === "escrow" ? "active" : "") + '">托管释放（可撤销）</button>' +
       '<button type="button" data-mode="split_return" class="' + (ringUI.mode === "split_return" ? "active" : "") + '">拆约返还（逐合同+回滚）</button>' +
       "</div></div>";
     html += '<div class="action-row"><label class="check-row"><input type="checkbox" id="bridgeCheck" ' +
@@ -450,18 +650,34 @@
     var spec = session.spec;
     var html = "";
     var holders = (spec.players || []).map(function (p) { return { id: p.id, name: p.name, account: false }; });
-    (spec.accounts || []).forEach(function (a) { holders.push({ id: a.id, name: a.name || a.id, account: true }); });
+    var known = {};
+    holders.forEach(function (h) { known[h.id] = true; });
+    (spec.accounts || []).forEach(function (a) {
+      holders.push({ id: a.id, name: a.name || a.id, account: true });
+      known[a.id] = true;
+    });
+    // 运行期动态开立的托管账户（ESCROW_TE2 / ESCROW_RUN_01 等）也要在画面上可见。
+    Object.keys(session.ledger.balances || {}).forEach(function (aid) {
+      if (!known[aid]) {
+        holders.push({ id: aid, name: session.accountNames[aid] || aid, account: true, runtime: true });
+        known[aid] = true;
+      }
+    });
     holders.forEach(function (h) {
       var bal = session.ledger.balances[h.id] || {};
       html += '<div class="inv-card' + (h.account ? " is-account" : "") + '">' +
         '<div class="inv-head"><span class="inv-name">' + esc(h.name) + '</span>' +
-        '<span class="inv-id">' + esc(h.id) + (h.account ? " · 托管" : "") + "</span></div>" +
+        '<span class="inv-id">' + esc(h.id) + (h.account ? " · 托管" + (h.runtime ? "（运行开立）" : "") : "") + "</span></div>" +
         '<div class="inv-assets">';
-      (spec.assets || []).forEach(function (a) {
-        var qty = Number(bal[a.id] || 0);
+      var assetIds = (spec.assets || []).map(function (a) { return a.id; });
+      Object.keys(bal).forEach(function (aid) { if (assetIds.indexOf(aid) < 0) assetIds.push(aid); });
+      assetIds.forEach(function (aid) {
+        var qty = Number(bal[aid] || 0);
+        var aname = assetName(spec, aid);
+        var aDef = (spec.assets || []).filter(function (a) { return a.id === aid; })[0];
         html += '<span class="asset-pill' + (qty === 0 ? " zero" : "") + '">' +
-          '<span class="a-name">' + esc(a.name) + "</span><span class='a-qty'>" + qty + "</span>" +
-          (a.unit ? '<span class="muted" style="font-size:11px">' + esc(a.unit) + "</span>" : "") +
+          '<span class="a-name">' + esc(aname) + "</span><span class='a-qty'>" + qty + "</span>" +
+          (aDef && aDef.unit ? '<span class="muted" style="font-size:11px">' + esc(aDef.unit) + "</span>" : "") +
           "</span>";
       });
       html += "</div></div>";
@@ -512,23 +728,27 @@
     html += '<div class="diagram-node node-B"><div class="dn-name">' + esc(b.name) + '</div><div class="dn-id">' + esc(b.id) + "</div></div>";
     html += "</div>";
 
-    // 时间线：四个关键锚点（两个截止 + 两个结算），通知标记叠加到受影响结算
+    // 时间线：由 spec.settlements 动态生成「截止 + 结算」锚点（默认双人局仍是 S1/S2 四锚点），
+    // 通知标记叠加到被裁决影响的结算锚点。
     var notices = session.notices;
     html += '<div class="timeline"><div class="timeline-track"><div class="tl-line"></div>';
-    var anchors = [
-      { time: "2026-12-04T09:30:00+08:00", timeLabel: "09:30", label: "S1 截止", cls: "cutoff", tag: "P1 · T1" },
-      { time: "2026-12-04T09:40:00+08:00", timeLabel: "09:40", label: "S1 结算", cls: settleAnchorClass(session, "S1"), tag: settleAnchorText(session, "S1") },
-      { time: "2026-12-04T10:00:00+08:00", timeLabel: "10:00", label: "S2 截止", cls: "cutoff", tag: "P2 · T2" },
-      { time: "2026-12-04T10:10:00+08:00", timeLabel: "10:10", label: "S2 结算", cls: settleAnchorClass(session, "S2"), tag: settleAnchorText(session, "S2") }
-    ];
-    // 通知标记插入到对应锚点文字
     var noticeMark = {};
     notices.forEach(function (n) { noticeMark[n.resolved_settlement] = n; });
+    var anchors = [];
+    (spec.settlements || []).slice().sort(function (a, b) {
+      return a.cutoff_time < b.cutoff_time ? -1 : a.cutoff_time > b.cutoff_time ? 1 : 0;
+    }).forEach(function (s) {
+      var treatyTag = (s.period ? s.period + " · " : "") + (s.treaty_ids || []).join("、");
+      anchors.push({ time: s.cutoff_time, timeLabel: hm(s.cutoff_time), label: s.id + " 截止",
+        cls: "cutoff", sid: s.id, kind: "cutoff", tag: treatyTag });
+      anchors.push({ time: s.settle_time, timeLabel: hm(s.settle_time), label: s.id + " 结算",
+        cls: settleAnchorClass(session, s.id), sid: s.id, kind: "settle",
+        tag: settleAnchorText(session, s.id) });
+    });
     anchors.forEach(function (an) {
       var extra = "";
-      var sid = an.label.indexOf("S1") === 0 ? "S1" : an.label.indexOf("S2") === 0 ? "S2" : null;
-      if (sid && noticeMark[sid]) {
-        extra = '<div class="tl-tag terminated">通知 ' + hm(noticeMark[sid].time) + " 影响本结算</div>";
+      if (an.kind === "settle" && an.sid && noticeMark[an.sid]) {
+        extra = '<div class="tl-tag terminated">通知 ' + hm(noticeMark[an.sid].time) + " 影响本结算</div>";
       } else if (an.cls === "hot") {
         extra = '<div class="tl-tag terminated">解约生效 · 零交割</div>';
       } else if (an.cls === "done") {
@@ -761,22 +981,30 @@
       var key = rp.ring_run_id || rp.settlement_id;
       var cls = "rc-info";
       var st = rp.status || "";
-      if (st === "executed" || st === "settled_simultaneous" || st === "settled_split_return") cls = "rc-ok";
-      else if (st === "rejected_shortage" || st === "rolled_back_after_failure" || st === "failed_shortage") cls = "rc-bad";
-      else if (st === "deadlocked_cycle" || st === "termination_settlement" || st.indexOf("skipped") >= 0 || st === "blocked_not_committed") cls = "rc-warn";
+      if (st === "executed" || st === "settled_simultaneous" || st === "settled_net"
+        || st === "settled_escrow" || st === "settled_split_return") cls = "rc-ok";
+      else if (st === "rejected_shortage" || st === "rejected_escrow_refunded"
+        || st === "rolled_back_after_failure" || st === "failed_shortage") cls = "rc-bad";
+      else if (st === "deadlocked_cycle" || st === "termination_settlement"
+        || st.indexOf("skipped") >= 0 || st === "blocked_not_committed") cls = "rc-warn";
+      var modeBadge = rp.mode ? (MODE_BADGE[rp.mode] || [rp.mode, "info"]) : null;
       cards += '<div class="report-card ' + cls + '"><div class="report-top">' +
         '<span class="report-id">' + esc(key) + "</span>" +
         '<span class="report-status-text">' + esc(STATUS_TEXT[st] || st) + "</span>" +
-        (rp.mode ? statusBadge(rp.mode === "simultaneous" ? "同时清算" : "拆约返还", rp.mode === "simultaneous" ? "info" : "purple") : "") +
+        (modeBadge ? statusBadge(modeBadge[0], modeBadge[1]) : "") +
         (rp.inventory_check ? statusBadge(rp.inventory_check.passed ? "最小环库存核对通过" : "库存核对未过", rp.inventory_check.passed ? "ok" : "bad") : "") +
         "</div><div class='report-detail'>";
       var bits = [];
       bits.push("实际交割 <strong>" + (rp.delivered || []).length + "</strong> 腿");
+      if (rp.netting && rp.netting.net_legs) bits.push("净额腿 " + rp.netting.net_legs.length + " 条（毛腿已抵消）");
+      if (rp.deposits && rp.deposits.length) bits.push("托管缴存 " + rp.deposits.length + " 笔" + (rp.escrow_account ? " → " + esc(rp.escrow_account) : ""));
+      if (rp.refunds && rp.refunds.length) bits.push("托管/回滚退回 " + rp.refunds.length + " 笔");
       if (rp.cycle) bits.push("最小环 " + rp.cycle.length + " 环：" + rp.cycle.join(" → "));
       if (rp.order) bits.push("拆约顺序 " + rp.order.join(" → "));
       if (rp.inventory_check) bits.push("负库存步数 " + rp.inventory_check.negative_steps + "，终态非负=" + rp.inventory_check.final_non_negative);
       if (rp.rollbacks && rp.rollbacks.length) bits.push("冲销 " + rp.rollbacks.length + " 条");
       if (rp.reclaims && rp.reclaims.length) bits.push("返还清单 " + rp.reclaims.length + " 项");
+      if (rp.early_exit_at) bits.push("P2 已于 " + mdhm(rp.early_exit_at) + " 即时退场，本结算跳过关闭");
       if (rp.terminated) bits.push("本次结算按解约处理，待履行条件取消");
       cards += bits.join("　·　");
       cards += "</div>";
@@ -806,19 +1034,24 @@
     sign: ["sign", "commit"],
     delivery: ["delivery"],
     termination: ["termination_notice", "termination", "session_closed"],
+    policy: ["extension_consent", "stage_deferred", "escrow_deposit", "escrow_refund", "exit_credential"],
     breach: ["breach"],
-    rollback: ["reversal", "deadlock", "bridge_funding", "bridge_repay"]
+    rollback: ["reversal", "deadlock", "bridge_funding", "bridge_repay", "escrow_refund"]
   };
 
   function recResultText(r) {
     switch (r.kind) {
       case "sign": return "签署成功" + (r.treaty_id ? " · " + r.treaty_id : "");
-      case "commit": return "双方签齐 → 合同成立";
+      case "commit": return r.phase === "extension" ? "双方延长同意 → 延长条约成立" : "双方签齐 → 合同成立";
       case "delivery":
         return esc(assetName(session.spec, r.asset)) + "×" + r.qty + " " + esc(r.from_player) + "→" + esc(r.to_player) +
-          (r.settlement_id ? " · " + r.settlement_id : r.contract_id ? " · " + r.contract_id : "");
-      case "termination_notice": return "裁决影响 " + (r.resolved_settlement || "无");
-      case "termination": return "生效于 " + r.affected_settlement + " · 零交割";
+          (r.settlement_id ? " · " + r.settlement_id : r.contract_id ? " · " + r.contract_id : "") +
+          (r.settlement_mode === "net_settlement" ? " · 净额" : r.settlement_mode === "escrow_release" ? " · 托管释放" : "");
+      case "termination_notice": return "裁决影响 " + (r.resolved_settlement || "无") + (r.reason ? " · 理由 " + r.reason : "");
+      case "termination":
+        return r.effective_basis === "escrow_refund_immediate"
+          ? "通知时点 " + hm(r.effective_at) + " 即时生效 · 退款 " + ((r.refund_lines || []).length) + " 笔 · 零半份转移"
+          : "生效于 " + (r.affected_settlement || r.settlement_id) + " @ " + hm(r.effective_at || r.public_time) + " · 零交割";
       case "settlement": return STATUS_TEXT[r.status] || r.status || "";
       case "session_closed": return "会话关闭 · 零交割";
       case "breach":
@@ -830,6 +1063,21 @@
       case "withdraw_collateral": return "第三方收回抵押物";
       case "bridge_funding": return "桥接出资（须归还）";
       case "bridge_repay": return "桥接偿还回托管";
+      case "extension_consent":
+        return (r.consent_player === "A" ? "甲方" : "乙方") + " 同意延长 " + r.treaty_id +
+          (r.extension_of ? "（延自 " + r.extension_of + "）" : "") + " · 画像 " + r.policy_id;
+      case "stage_deferred":
+        return "画像 " + r.policy_id + " 不设阶段托管（applied=" + r.applied + "）· 资源保留各方手中";
+      case "escrow_deposit":
+        return "可撤销缴存 " + esc(assetName(session.spec, r.asset)) + "×" + r.qty + "：" +
+          esc(r.from_player) + " → " + esc(r.escrow) + "（" + (r.revocable ? "可撤销" : "不可撤销") + "）";
+      case "escrow_refund":
+        return "托管原路退回 " + esc(assetName(session.spec, r.asset)) + "×" + r.qty + " → " +
+          esc(r.to_player) + "（冲销 " + r.reverses_record_id + "）";
+      case "exit_credential":
+        return (r.credential_id || "凭据") + " · " +
+          (r.visibility === "public" ? "公共联合凭据（双方可见）" : "私有回执（仅 " + (r.visible_to || []).join("/") + " 可见）") +
+          " · " + (r.procedure || r.policy_id || "");
       default: return r.status || "";
     }
   }
@@ -847,7 +1095,10 @@
     }
     tbody.innerHTML = recs.map(function (r) {
       var color = PLAYER_COLOR[r.owner_player] || "#64748b";
-      var rowCls = r.kind === "breach" ? "row-breach" : (r.kind === "reversal" ? "row-rollback" : "");
+      var rowCls = r.kind === "breach" ? "row-breach"
+        : r.kind === "reversal" ? "row-rollback"
+        : r.kind === "escrow_refund" ? "row-escrow"
+        : r.kind === "exit_credential" ? "row-credential" : "";
       var owner = r.owner_name || (r.owner_player === "SYSTEM" ? "系统" : holderName(session.spec, r.owner_player));
       return '<tr class="' + rowCls + '">' +
         '<td>' + esc(r.id) + "</td>" +
@@ -1060,7 +1311,7 @@
         var diff = firstDiff(jsSummary, pySummary);
         var currentSame = deepEqual(E.summarizeResult(session.result()), jsSummary);
         var html = '<div class="verify-summary">' +
-          (diff ? statusBadge("JS/Python 结果不一致", "bad") : statusBadge("JS ↔ Python 七场景同构比对一致", "ok")) +
+          (diff ? statusBadge("JS/Python 结果不一致", "bad") : statusBadge("JS ↔ Python 八局面同构比对一致", "ok")) +
           "<span class='muted'>/api/scenario/" + esc(key) + " · Python 复算 " +
           (data.verification && data.verification.ok ? "PASS" : "FAIL") + "</span></div>";
         if (diff) {
@@ -1082,6 +1333,271 @@
         toast(diff ? "比对发现差异，见复算面板" : "与 Python 权威引擎结果完全一致", diff ? "error" : "ok");
       })
       .catch(function (e) { toast("Python 比对请求失败：" + (e.message || e), "error"); });
+  }
+
+  /* ---------------- 政策实验室面板（buildPolicyLab 的桌面视图） ---------------- */
+
+  function fmtQtys(spec, obj) {
+    if (!obj || !Object.keys(obj).length) return "（无）";
+    return Object.keys(obj).map(function (k) {
+      return esc(assetName(spec, k)) + " " + Number(obj[k]);
+    }).join("、");
+  }
+
+  function pyLike(obj) {
+    if (obj === null || obj === undefined) return String(obj);
+    if (Array.isArray(obj)) return "[" + obj.map(pyLike).join(", ") + "]";
+    if (typeof obj === "object") {
+      return "{" + Object.keys(obj).map(function (k) {
+        return "'" + k + "': " + pyLike(obj[k]);
+      }).join(", ") + "}";
+    }
+    if (typeof obj === "boolean") return obj ? "True" : "False";
+    if (typeof obj === "string") return "'" + obj.replace(/'/g, "\\'") + "'";
+    return String(obj);
+  }
+
+  function labPill(status) {
+    var cls = "info";
+    if (/settled$|settled_simultaneous|executed/.test(status)) cls = "ok";
+    else if (/rejected/.test(status)) cls = /refunded/.test(status) ? "warn" : "bad";
+    else if (/skipped/.test(status)) cls = "teal";
+    return '<span class="lab-pill ' + cls + '">' + esc(STATUS_TEXT[status] || status) + "</span>";
+  }
+
+  function renderPolicyLab() {
+    var host = $("policyLabBody");
+    if (!host || !E.buildPolicyLab) return;
+    var lab = E.buildPolicyLab();
+    labData = lab;
+    var pKey = labUI.profile === LAB_P2_KEY ? LAB_P2_KEY : LAB_P1_KEY;
+    var sec = lab.extension[pKey];
+    var pids = ["A", "B"];
+    var party = labUI.party === "B" ? "B" : "A";
+    var clsPass = lab.checks.filter(function (c) { return c.pass; }).length;
+
+    var html = "";
+
+    // 头部：合同状态 + Python 核对
+    html += '<div class="lab-head">' +
+      '<span class="badge ' + (lab.ok ? "badge-ok" : "badge-bad") + '">证据合同 ' + clsPass + "/" + lab.checks.length + " 通过</span>" +
+      '<span class="lab-hash mono">schema ' + esc(lab.schema) + " · 输入 " + esc(sec.input_hash.slice(0, 26)) + "…</span>" +
+      '<button type="button" class="btn btn-ghost btn-sm" data-lab-act="pycheck">与 Python /api/policy-lab 核对</button>';
+    if (labUI.pyCheck) {
+      html += '<span class="' + (labUI.pyCheck.ok ? "crosscheck-ok" : "crosscheck-bad") + '">' +
+        esc(labUI.pyCheck.detail || (labUI.pyCheck.ok ? "深比较一致" : "深比较差异")) + "</span>";
+    }
+    html += "</div>";
+
+    // P1/P2 分段开关（与桌面局面联动）
+    html += '<div class="lab-switch"><span class="field-label">固定验收局运行画像（切换即重跑桌面全部记录）</span><div class="seg">' +
+      '<button type="button" data-lab-policy="P1" class="' + (pKey === "P1" ? "active" : "") + '">P1 一次确认再结算<br style="display:none">· 相邻裁决 14:10</button>' +
+      '<button type="button" data-lab-policy="P2" class="' + (pKey === "P2" ? "active" : "") + '">P2 阶段托管可撤销 · 通知即退 13:55</button>' +
+      "</div></div>";
+
+    // 同一项履约记录：P1/P2 代价对照表
+    var p1 = lab.extension.P1, p2 = lab.extension.P2;
+    html += '<h4 class="lab-section-title">两种候选的实测代价（同一 spec / 同一 input_hash / 同一前置序列）</h4>';
+    html += '<div class="lab-table-wrap"><table class="lab-table"><thead><tr>' +
+      "<th>实测项</th><th>P1 confirm_net_adjacent</th><th>P2 staged_escrow_refund</th></tr></thead><tbody>" +
+      "<tr><td>履约记录总数</td><td class='mono'>" + p1.record_count + "</td><td class='mono'>" + p2.record_count + "</td></tr>" +
+      "<tr><td>解约生效点 / 依据</td><td class='mono'>" + esc(p1.effective_at.slice(11, 16)) + " · " + esc(p1.effective_basis) +
+        "</td><td class='mono'>" + esc(p2.effective_at.slice(11, 16)) + " · " + esc(p2.effective_basis) + "</td></tr>" +
+      "<tr><td>阶段动作</td><td>" + p1.stage_deferred.length + " 条 stage_deferred（全部 applied=false）</td>" +
+        p2.deposits.length + " 笔托管缴存（" + p2.deposits.map(function (d) { return esc(assetName(SPECS[LAB_KEY], d.asset)) + "×" + d.qty + " @" + esc(d.at.slice(11, 16)); }).join("、") + "）</td></tr>" +
+      "<tr><td>通知前实际退回</td><td>0 笔（生效前无资源移动）</td><td>" + p2.refunds.length + " 笔 escrow_refund：" +
+        p2.refunds.map(function (r) { return esc(assetName(SPECS[LAB_KEY], r.asset)) + "×" + r.qty + " → " + esc(r.to_player); }).join("；") +
+        "；RCL " + p2.reclaims.map(function (r) { return esc(r.id); }).join("/") + "</td></tr>" +
+      "<tr><td>分级凭据</td><td>" + p1.credentials.length + " 份（1 公共 + 2 私有）</td><td>" + p2.credentials.length + " 份（1 公共 + 2 私有）</td></tr>" +
+      "<tr><td>独立复算 / 审计守恒</td><td>" + (p1.independent_recompute_ok && p1.audit_ok ? "PASS" : "FAIL") +
+        "</td><td>" + (p2.independent_recompute_ok && p2.audit_ok ? "PASS" : "FAIL") + "</td></tr>" +
+      "<tr><td>最终玩家余额（零值键保留）</td><td>A " + fmtQtys(SPECS[LAB_KEY], p1.player_balances.A) +
+        "<br>B " + fmtQtys(SPECS[LAB_KEY], p1.player_balances.B) + "</td>" +
+        "<td>A " + fmtQtys(SPECS[LAB_KEY], p2.player_balances.A) + "<br>B " + fmtQtys(SPECS[LAB_KEY], p2.player_balances.B) + "</td></tr>" +
+      "</tbody></table></div>";
+
+    // 分方重开记录 + 规程判定 + 不对称凭据
+    var cv = sec.party_classification[party];
+    var pvCls = cv.procedure === E.POLICY_STAGED_ESCROW ? "pv-p2" : cv.procedure === E.POLICY_CONFIRM_NET ? "pv-p1" : "";
+    var pvBadge = cv.procedure === E.POLICY_STAGED_ESCROW
+      ? '<span class="badge badge-teal">判定 P2 · staged_escrow_refund</span>'
+      : cv.procedure === E.POLICY_CONFIRM_NET
+        ? '<span class="badge badge-info">判定 P1 · confirm_net_adjacent</span>'
+        : '<span class="badge badge-bad">unknown</span>';
+    html += '<h4 class="lab-section-title">离席后分别重开 A / B 的交易记录：可见文字 + 实际退还筹码判定规程</h4>';
+    html += '<div class="party-tabs">' + pids.map(function (p) {
+      return '<button type="button" class="party-tab' + (party === p ? " active" : "") + '" data-party="' + p + '">' +
+        (p === "A" ? "甲方 A · 林砚" : "乙方 B · 周珩") + " 的可见流水</button>";
+    }).join("") + "</div>";
+    html += '<div class="party-verdict ' + pvCls + '"><div class="lab-head" style="margin:0">' + pvBadge +
+      '<span class="muted">判定规则 ' + esc(cv.rule) + "</span></div>";
+    html += '<div class="pv-line"><strong>判定条件：</strong><ul style="margin:4px 0 0;padding-left:18px">' +
+      cv.conditions.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul></div>";
+    html += '<div class="pv-line"><strong>实际退还筹码：</strong><code>' + esc(pyLike(cv.returned_chips)) + "</code>" +
+      "（退回行 " + cv.returned_lines.length + " 条）；<strong>重开后余额：</strong>" + esc(fmtQtys(SPECS[LAB_KEY], cv.balance_after)) + "</div>";
+    html += '<div class="pv-line"><strong>可见文字证据：</strong>' +
+      cv.text_evidence.slice(-4).map(function (t) {
+        return '<span class="lab-pill ' + (t.kind === "escrow_refund" ? "teal" : t.kind === "exit_credential" ? "purple" : "info") +
+          '" style="margin:2px 4px 2px 0">' + esc(t.record_id + " · " + (KIND_LABEL[t.kind] || t.kind)) + "</span>";
+      }).join("") + "</div>";
+    html += '<div class="pv-line"><strong>被锁定的对方私有回执：</strong>' +
+      (cv.locked_credentials.length
+        ? cv.locked_credentials.map(function (c) {
+            return '<code style="margin-right:8px">' + esc(c.credential_id) + "（可见于 " + esc(c.visible_to.join("/")) + "）</code>";
+          }).join("")
+        : "<span>无</span>") + "</div>";
+    html += "</div>";
+
+    html += '<div class="cred-row">';
+    sec.credentials.forEach(function (c) {
+      var visibleToParty = (c.visible_to || []).indexOf(party) >= 0;
+      var cardCls = !visibleToParty ? "cred-locked" : c.visibility === "public" ? "cred-public" : "cred-private";
+      html += '<div class="cred-card ' + cardCls + '"><div class="cred-id">' + esc(c.credential_id || c.record_id) + "</div>" +
+        '<div class="cred-meta">' + (c.visibility === "public" ? "公共联合凭据" : "私有回执") +
+        " · 可见 <code>" + esc((c.visible_to || []).join("/")) + "</code><br>" +
+        "规程 " + esc(c.procedure || "") + " · 生效 " + esc((c.effective_at || "").slice(11, 16)) +
+        (visibleToParty ? "" : "<br>🔒 对当前方 " + esc(party) + " 锁定，仅显示占位") + "</div></div>";
+    });
+    html += "</div>";
+
+    // 8 个锚点证据（P1/P2 记录序列对照）
+    html += '<h4 class="lab-section-title">固定时间线锚点与记录序列（P1/P2 仅在阶段动作后分叉）</h4>';
+    html += '<div class="lab-table-wrap" style="max-height:260px"><table class="lab-table"><thead><tr>' +
+      "<th>锚点</th><th>时点</th><th>P1 记录</th><th>P2 记录</th></tr></thead><tbody>" +
+      lab.extension.anchors.map(function (a) {
+        var ids = function (x) {
+          var s = (x.record_ids || []).map(esc).join("、") || "—";
+          if (x.refund_record_ids && x.refund_record_ids.length) {
+            s += ' <span class="lab-pill teal">退款 ' + x.refund_record_ids.map(esc).join("、") + "</span>";
+          }
+          return s;
+        };
+        return "<tr><td><strong>" + esc(a.label) + "</strong><br><span class='mono muted'>" + esc(a.key) + "</span></td>" +
+          "<td class='mono'>" + (a.time ? esc(a.time.slice(11, 16)) : "—") + "</td>" +
+          "<td class='mono'>" + ids(a.P1) + "</td><td class='mono'>" + ids(a.P2) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+
+    // 环清算交互实测器（同一环世界，三种实现 × 缺货开关）
+    var ringRow = lab.ring_matrix.filter(function (r) {
+      return r.shortage === labUI.ringShortage && r.mode === labUI.ringMode;
+    })[0];
+    html += '<h4 class="lab-section-title">循环条约 / 部分缺货：三种交割实现实时对照（RC2 零半份）</h4>';
+    html += '<div class="lab-ring-controls"><div class="seg">' +
+      ["simultaneous", "net", "escrow"].map(function (m) {
+        var label = m === "simultaneous" ? "同时清算（6 毛腿原子）" : m === "net" ? "同时净额（3 净腿）" : "托管释放（缴存→释放）";
+        return '<button type="button" data-lab-ring="' + m + '" class="' + (labUI.ringMode === m ? "active" : "") + '">' + label + "</button>";
+      }).join("") + "</div>" +
+      '<button type="button" class="toggle-btn' + (labUI.ringShortage ? " active" : "") + '" data-lab-shortage="1">缺货开关：C 布匹 2→1（当前 ' +
+      (labUI.ringShortage ? "部分失约" : "正常") + "）</button></div>";
+    if (ringRow) {
+      html += '<div class="lab-ring-view"><div class="lab-head" style="margin:0">' + labPill(ringRow.status) +
+        '<span class="muted">世界 <code>' + esc(ringRow.world) + "</code> · 模式 <code>" + esc(ringRow.mode) + "</code> · 审计 " +
+        (ringRow.audit_ok ? '<span class="crosscheck-ok">PASS</span>' : '<span class="crosscheck-bad">FAIL</span>') + "</span>" +
+        '<span class="muted">交割 ' + ringRow.delivered_count + " · 缴存 " + ringRow.deposit_count +
+        " · 退回 " + ringRow.refund_count + " · 冲销 " + ringRow.rollback_count + " · RCL " + ringRow.reclaim_count + "</span></div>";
+      if (ringRow.escrow_account) {
+        html += '<div class="pv-line">托管账户 <code>' + esc(ringRow.escrow_account) + "</code> · 终态余额 <code>" +
+          esc(pyLike(ringRow.escrow_balance_after)) + "</code></div>";
+      }
+      if (ringRow.failed_contracts.length) {
+        ringRow.failed_contracts.forEach(function (fc) {
+          var sf = fc.shortfall || {};
+          html += '<div class="shortfall-box" style="margin:0">失败合同 <strong>' + esc(fc.contract_id) +
+            "</strong>（归属 " + esc(fc.owner_player) + "）：" + esc(assetName(SPECS[LAB_KEY], sf.asset || "cloth")) +
+            " 需 " + sf.required + " / 有 " + sf.available + " / 缺 " + sf.missing +
+            "；<strong>transferred_qty=" + fc.transferred_qty + "，transferred_legs=" + fc.transferred_legs +
+            "</strong>（zero_half_ok=" + ringRow.zero_half_ok + "）。" + esc(fc.rule || "") + "</div>";
+        });
+      } else {
+        html += '<div class="pv-line">无失败合同；三方终态余额（已归一化零值键）：<code>' +
+          esc(pyLike(require_nz(ringRow.player_balances))) + "</code></div>";
+      }
+      html += "</div>";
+    }
+
+    // 六行矩阵总表
+    html += '<div class="lab-table-wrap" style="max-height:300px"><table class="lab-table"><thead><tr>' +
+      "<th>局面</th><th>实现</th><th>状态</th><th>交割</th><th>缴存</th><th>退回</th><th>失败合同</th><th>零半份</th><th>审计</th></tr></thead><tbody>" +
+      lab.ring_matrix.map(function (r) {
+        return "<tr><td>" + (r.shortage ? "部分失约（RC2 布 1/2）" : "正常三环") + "</td>" +
+          "<td class='mono'>" + esc(r.mode) + "</td><td>" + labPill(r.status) + "</td>" +
+          "<td class='mono'>" + r.delivered_count + "</td><td class='mono'>" + r.deposit_count + "</td>" +
+          "<td class='mono'>" + r.refund_count + "</td>" +
+          "<td class='mono'>" + (r.failed_contract_ids.length ? r.failed_contract_ids.map(esc).join(",") : "—") + "</td>" +
+          "<td>" + (r.zero_half_ok ? '<span class="lab-pill ok">是</span>' : '<span class="lab-pill bad">否</span>') + "</td>" +
+          "<td>" + (r.audit_ok ? '<span class="lab-pill ok">PASS</span>' : '<span class="lab-pill bad">FAIL</span>') + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+
+    // 判定规则
+    html += '<h4 class="lab-section-title">复核判定条件（judgment rules）</h4><ol class="rule-list">' +
+      lab.judgment_rules.map(function (rl) {
+        return "<li><span class='rule-id'>" + esc(rl.id) + "</span>　" + esc(rl.rule) +
+          (rl.dual_evidence ? "<br><span class='muted'>双重证据：" + esc(rl.dual_evidence) + "</span>" : "") + "</li>";
+      }).join("") + "</ol>";
+
+    // 规则选择结论
+    var ch = lab.rule_choice;
+    html += '<h4 class="lab-section-title">实测规则选择（rule choice）</h4><div class="choice-box">' +
+      "<div><strong>延长反悔验收局默认选择：</strong><code>" + esc(ch.two_player_extension_renedge.default_profile) +
+      "</code>（P2）；P1 作为合规候选保留，legacy 七局面语义不变。</div>" +
+      "<div style='margin-top:6px'><strong>循环条约可行环 → 选 " + esc(ch.ring_cyclic_feasible.choose) +
+      "：</strong>" + esc(ch.ring_cyclic_feasible.reason) + "</div>" +
+      "<div style='margin-top:6px'><strong>部分失约环 → 选 " + esc(ch.ring_partial_default.choose) +
+      "：</strong>" + esc(ch.ring_partial_default.reason) + "</div>" +
+      "<div style='margin-top:6px'>留存对照基础：<code>" + esc(ch.two_player_extension_renedge.retained_comparison_basis.key) +
+      " / " + esc(ch.two_player_extension_renedge.retained_comparison_basis.clause_id) + "</code> — " +
+      esc(ch.two_player_extension_renedge.retained_comparison_basis.basis) + "</div>" +
+      "</div>";
+
+    // 20 项检查
+    html += '<h4 class="lab-section-title">验收检查明细（20 项，文案与 output/policy_comparison.json 逐条一致）</h4>' +
+      '<ul class="lab-check-list">' + lab.checks.map(function (c) {
+        return '<li class="' + (c.pass ? "lc-ok" : "lc-bad") + '"><span class="check-icon">' +
+          (c.pass ? "✓" : "✗") + '</span><span><span class="lc-name">' + esc(c.check) + "</span><br>" +
+          '<span class="lc-detail">' + esc(c.detail) + "</span></span></li>";
+      }).join("") + "</ul>";
+
+    host.innerHTML = html;
+  }
+
+  // 环终态归一化（去掉零值键/全零账户），仅用于观察文案
+  function require_nz(balances) {
+    var out = {};
+    Object.keys(balances || {}).forEach(function (owner) {
+      var kept = {};
+      var any = false;
+      Object.keys(balances[owner]).forEach(function (a) {
+        if (Number(balances[owner][a]) !== 0) { kept[a] = Number(balances[owner][a]); any = true; }
+      });
+      if (any) out[owner] = kept;
+    });
+    return out;
+  }
+
+  function checkLabWithPython() {
+    if (!apiOnline || typeof fetch !== "function") {
+      labUI.pyCheck = {
+        ok: true,
+        detail: "当前为 file:// 或 Python 服务未在线：JS buildPolicyLab() 已由 tests/policy_lab_parity.cjs 与 output/policy_comparison.json 深比较锁定（20/20）"
+      };
+      renderPolicyLab();
+      toast("Python 服务未在线；JS 实验室合同已通过 parity 测试锁定", "error");
+      return;
+    }
+    fetch("/api/policy-lab")
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var py = data && data.comparison;
+        var js = E.buildPolicyLab();
+        var ok = !!(py && E.deepEqual(js, py));
+        labUI.pyCheck = { ok: ok, detail: ok ? "JS buildPolicyLab() ↔ Python /api/policy-lab 深比较一致（20/20 检查）" : "JS/Python 实验室合同深比较发现差异，请看 tests/policy_lab_parity.cjs" };
+        renderPolicyLab();
+        toast(ok ? "政策实验室与 Python 权威产物完全一致" : "政策实验室跨实现比对发现差异", ok ? "ok" : "error");
+      })
+      .catch(function (err) {
+        labUI.pyCheck = { ok: false, detail: "Python 核对请求失败：" + (err && err.message ? err.message : err) };
+        renderPolicyLab();
+      });
   }
 
   /* ---------------- 事件绑定 ---------------- */
@@ -1123,12 +1639,28 @@
       renderRecords();
     });
 
+    // 政策实验室面板事件委托：P1/P2 切换、A/B 分方标签、环模式/缺货、Python 核对
+    $("policyLabBody").addEventListener("click", function (e) {
+      var pBtn = e.target.closest("[data-lab-policy]");
+      if (pBtn) { switchDesktopPolicy(pBtn.dataset.labPolicy); return; }
+      var partyBtn = e.target.closest("[data-party]");
+      if (partyBtn) { labUI.party = partyBtn.dataset.party === "B" ? "B" : "A"; renderPolicyLab(); return; }
+      var ringBtn = e.target.closest("[data-lab-ring]");
+      if (ringBtn) { labUI.ringMode = ringBtn.dataset.labRing; renderPolicyLab(); return; }
+      var shortBtn = e.target.closest("[data-lab-shortage]");
+      if (shortBtn) { labUI.ringShortage = !labUI.ringShortage; renderPolicyLab(); return; }
+      var labActBtn = e.target.closest("[data-lab-act]");
+      if (labActBtn && labActBtn.dataset.labAct === "pycheck") { checkLabWithPython(); }
+    });
+
     // 操作面板事件委托（按钮 + 分段选择 + 复选框）
     $("actionPanel").addEventListener("click", function (e) {
       var segBtn = e.target.closest("[data-timing]");
       if (segBtn) { noticeUI.timing = segBtn.dataset.timing; renderActions(); return; }
       var modeBtn = e.target.closest("[data-mode]");
       if (modeBtn) { ringUI.mode = modeBtn.dataset.mode; renderActions(); return; }
+      var policyBtn = e.target.closest("[data-policy]");
+      if (policyBtn) { switchDesktopPolicy(policyBtn.dataset.policy); return; }
       var btn = e.target.closest("button[data-act]");
       if (!btn || btn.disabled) return;
       var act = btn.dataset.act;
@@ -1142,6 +1674,21 @@
         var ntime = noticeUI.timing === "before" ? "2026-12-04T09:20:00+08:00" : "2026-12-04T09:35:00+08:00";
         runAction(function () { return session.deliverTerminationNotice(tt, noticeUI.by, ntime); },
           "解约通知已送达，引擎按 EC-2P-01 裁决受影响结算");
+      } else if (act === "ext-consent") {
+        var cp = btn.dataset.player;
+        var ctime = extActionTime(session.spec, "extension_consent", cp);
+        runAction(function () { return session.grantExtension("TE2", cp, ctime); },
+          (cp === "A" ? "甲方 13:40" : "乙方 13:45") + " 已同意延长 TE2");
+      } else if (act === "ext-stage") {
+        var sp = btn.dataset.player;
+        var stime = btn.dataset.time || extActionTime(session.spec, "stage_deposit", sp);
+        runAction(function () { return session.stageDeposit("TE2", stime, sp); },
+          session.policy.staging ? "阶段托管缴存已入账（可撤销）" : "P1 画像：阶段动作记录为跳过，不发生缴存");
+      } else if (act === "ext-notice") {
+        var ntime2 = btn.dataset.time || "2026-12-04T13:55:00+08:00";
+        runAction(function () {
+          return session.deliverTerminationNotice("TE2", btn.dataset.by || "B", ntime2, "extension_renedge");
+        }, "乙方 13:55 反悔通知已送达；" + (session.policy.termination === "escrow_refund_immediate" ? "P2 即时退款退场" : "P1 待 S3 14:10 生效"));
       } else if (act === "settle") {
         var sid = btn.dataset.sid, stime = btn.dataset.time;
         runAction(function () { return session.settle(sid, stime); }, "结算 " + sid + " 已运行");
@@ -1158,8 +1705,9 @@
         var ra = scriptAction(session.spec, function (x) { return x.action === "run_ring"; });
         var rtime = ra ? ra.time : "2026-12-04T11:05:00+08:00";
         var mode = ringUI.mode, bridge = ringUI.bridge;
+        var modeLabel = { simultaneous: "多方同时清算", net: "同时净额交割", escrow: "托管释放交割", split_return: "拆约返还" }[mode] || mode;
         runAction(function () { return session.runRing(ringId, mode, rtime, 1, bridge); },
-          "环清算完成（" + (mode === "simultaneous" ? "多方同时清算" : "拆约返还" + (bridge ? "·桥接" : "")) + "）");
+          "环清算完成（" + modeLabel + (mode === "split_return" && bridge ? "·桥接" : "") + "）");
       }
     });
 

@@ -94,19 +94,27 @@ const $ = (id) => registry[id];
 const tbody = (id) => $(id).querySelector("tbody").innerHTML;
 const countTr = (html) => (html.match(/<tr>/g) || []).length;
 
-/* 构造一个可被事件委托 closest() 识别的假按钮；attrs 键使用 dataset 短名（act/timing/mode/filter） */
+/* 构造一个可被事件委托 closest() 识别的假按钮；attrs 键使用 dataset 短名（act/timing/mode/filter/policy/lab*） */
 function fakeTarget(attrs, tag) {
   const target = {
     dataset: attrs || {},
     disabled: false,
     tagName: (tag || "BUTTON").toUpperCase(),
     closest(selector) {
-      if (selector === ".filter-btn") return attrs && attrs.filter != null ? this : null;
-      if (selector === "button[data-act]") return attrs && attrs.act != null ? this : null;
-      if (selector === "[data-act]") return attrs && attrs.act != null ? this : null;
-      if (selector === "[data-timing]") return attrs && attrs.timing != null ? this : null;
-      if (selector === "[data-mode]") return attrs && attrs.mode != null ? this : null;
-      return null;
+      const wanted = {
+        ".filter-btn": "filter",
+        "button[data-act]": "act",
+        "[data-act]": "act",
+        "[data-timing]": "timing",
+        "[data-mode]": "mode",
+        "[data-policy]": "policy",
+        "[data-lab-policy]": "labPolicy",
+        "[data-party]": "party",
+        "[data-lab-ring]": "labRing",
+        "[data-lab-shortage]": "labShortage",
+        "[data-lab-act]": "labAct",
+      }[selector];
+      return wanted && attrs && attrs[wanted] != null ? this : null;
     },
   };
   return target;
@@ -114,6 +122,9 @@ function fakeTarget(attrs, tag) {
 
 function clickAction(attrs) {
   registry.actionPanel.dispatch("click", { target: fakeTarget(attrs) });
+}
+function clickLab(attrs) {
+  registry.policyLabBody.dispatch("click", { target: fakeTarget(attrs) });
 }
 function clickPanelTarget(target) {
   registry.actionPanel.dispatch("click", { target });
@@ -124,6 +135,10 @@ function selectScenario(key) {
   sel.value = key;
   sel.dispatch("change", { target: sel });
 }
+function lastRecordSeq(html) {
+  const maxId = html.match(/REC-(\d{4})/g) || [];
+  return maxId.length ? Math.max(...maxId.map((s) => Number(s.slice(4)))) : 0;
+}
 
 let failures = 0;
 function check(name, fn) {
@@ -132,10 +147,11 @@ function check(name, fn) {
 }
 
 console.log("[dom-smoke] 1) 初始载入默认双人局（two_player_after）的静态渲染");
-check("下拉含全部 7 个局面与分组", () => {
+check("下拉含全部 8 个局面与分组", () => {
   const html = $("scenarioSelect").innerHTML;
   assert.match(html, /two_player_after/);
   assert.match(html, /two_player_before/);
+  assert.match(html, /two_player_extension_renedge/);
   assert.match(html, /ring_shortage_split/);
   assert.match(html, /optgroup/);
 });
@@ -332,6 +348,148 @@ check("违约筛选只显示 breach 行（C 当轮）", () => {
   assert.match(h, /丙方·陈渡|丙方/);
   assert.match(h, /第 1 轮/);
   assert.doesNotMatch(h, /kind-sign/);
+});
+
+console.log("[dom-smoke] 8) 政策实验室：验收局 P1/P2 同局切换、分方凭据判定、环实测器与 parity 核对");
+const LAB_KEY = "two_player_extension_renedge";
+selectScenario(LAB_KEY);
+check("验收局载入：实验室合同头部渲染 schema 与 20/20、20 个 lc-ok、P1 默认 active", () => {
+  assert.match($("scenarioSelect").value || "", /two_player_extension_renedge/);
+  const h = $("policyLabBody").innerHTML;
+  assert.match(h, /negotreaty-policy-comparison\/v1/);
+  assert.match(h, /证据合同 20\/20 通过/);
+  assert.equal((h.match(/class="lc-ok"/g) || []).length, 20);
+  assert.match(h, /data-lab-policy="P1" class="active"/);
+  assert.match(h, /data-lab-policy="P2"/);
+});
+
+clickBtn("btnRunScript");
+check("P1 一键跑完：末条 REC-0017（17 条），含公共/乙方私有凭据、14:10 生效、2 条 stage_deferred", () => {
+  const h = tbody("recordsTable");
+  assert.equal(lastRecordSeq(h), 17);
+  assert.match(h, /XCR-001-PUB/);
+  assert.match(h, /XCR-003-PRV-B/);
+  assert.match(h, /12-04 14:10/);
+  assert.equal((h.match(/kind-stage_deferred/g) || []).length, 2);
+  assert.doesNotMatch(h, /kind-escrow_refund/);
+  assert.match($("actionPanel").innerHTML, /data-policy="confirm_net_adjacent" class="active"/);
+  assert.match($("actionPanel").innerHTML, /13:55/);
+});
+clickBtn("btnVerify");
+check("P1 独立复算通过且无 check-bad", () => {
+  const h = $("verifyPanel").innerHTML;
+  assert.match(h, /独立复算通过/);
+  assert.ok(!/check-bad/.test(h));
+});
+
+registry.recordFilters.dispatch("click", { target: fakeTarget({ filter: "policy" }) });
+check("「政策/凭据」筛选只留同意/阶段跳过/凭据行，无交割行", () => {
+  const h = tbody("recordsTable");
+  assert.match(h, /kind-extension_consent/);
+  assert.match(h, /kind-stage_deferred/);
+  assert.match(h, /kind-exit_credential/);
+  assert.doesNotMatch(h, /kind-delivery/);
+  assert.doesNotMatch(h, /kind-sign/);
+});
+registry.recordFilters.dispatch("click", { target: fakeTarget({ filter: "all" }) });
+
+clickLab({ labPolicy: "P2" });
+check("实验室切 P2：重跑末条 REC-0020（20 条），2 缴存 + 2 退款、13:55 托管原路退回", () => {
+  const h = tbody("recordsTable");
+  assert.equal(lastRecordSeq(h), 20);
+  assert.equal((h.match(/kind-escrow_deposit/g) || []).length, 2);
+  assert.equal((h.match(/kind-escrow_refund/g) || []).length, 2);
+  assert.match(h, /托管原路退回/);
+  assert.match(h, /12-04 13:55/);
+  assert.match($("policyLabBody").innerHTML, /data-lab-policy="P2" class="active"/);
+});
+check("P2 库存面板出现运行开立的 ESCROW_TE2 托管账户", () => {
+  assert.match($("inventoryPanel").innerHTML, /ESCROW_TE2/);
+});
+check("P2 返还表恰 2 行：RCL-001/RCL-002，来源 staged_escrow_refund", () => {
+  const rh = tbody("reclaimTable");
+  assert.equal(countTr(rh), 2);
+  assert.match(rh, /RCL-001/);
+  assert.match(rh, /RCL-002/);
+  assert.match(rh, /staged_escrow_refund/);
+});
+check("P2 报告卡含 S3 skipped_early_refund_exit 即时退场文案", () => {
+  assert.match($("reportCards").innerHTML, /跳过：P2 已通知即时解约退款/);
+  assert.match($("reportCards").innerHTML, /P2 已于 12-04 13:55 即时退场/);
+});
+
+clickLab({ party: "B" });
+check("B 视角判定 P2：实际退还 {'chip': 1}，锁定 A 的私有回执 XCR-002-PRV-A", () => {
+  const h = $("policyLabBody").innerHTML;
+  assert.match(h, /判定 P2 · staged_escrow_refund/);
+  assert.match(h, /实际退还筹码：<\/strong><code>\{&#39;chip&#39;: 1\}<\/code>/);
+  assert.match(h, /被锁定的对方私有回执：<\/strong><code[^>]*>XCR-002-PRV-A（可见于 A）/);
+  assert.match(h, /cred-card cred-locked/);
+});
+clickLab({ party: "A" });
+check("A 视角判定 P2：实际退还 {'silk': 1}，锁定 B 的私有回执 XCR-003-PRV-B", () => {
+  const h = $("policyLabBody").innerHTML;
+  assert.match(h, /实际退还筹码：<\/strong><code>\{&#39;silk&#39;: 1\}<\/code>/);
+  assert.match(h, /被锁定的对方私有回执：<\/strong><code[^>]*>XCR-003-PRV-B（可见于 B）/);
+});
+
+clickLab({ labPolicy: "P1" });
+check("实验室切回 P1：记录恢复 17 条、无退款行、P1 分段重新 active", () => {
+  assert.equal(lastRecordSeq(tbody("recordsTable")), 17);
+  assert.doesNotMatch(tbody("recordsTable"), /kind-escrow_refund/);
+  assert.match($("policyLabBody").innerHTML, /data-lab-policy="P1" class="active"/);
+});
+
+clickLab({ labRing: "net" });
+check("环实测器 net（正常）：显示同时净额交割完成（净腿过账）", () => {
+  assert.match($("policyLabBody").innerHTML, /同时净额交割完成（净腿过账）/);
+});
+clickLab({ labRing: "escrow" });
+check("环实测器 escrow（正常）：显示托管释放完成与 ESCROW_RUN_01 终态", () => {
+  const h = $("policyLabBody").innerHTML;
+  assert.match(h, /托管释放交割完成（缴存→释放）/);
+  assert.match(h, /ESCROW_RUN_01/);
+  assert.match(h, /\{&#39;grain&#39;: 0, &#39;silk&#39;: 0, &#39;cloth&#39;: 0\}/);
+});
+clickLab({ labShortage: "1" });
+check("缺货开关 + escrow：RC2 需2/有1/缺1，transferred 全 0，zero_half_ok=true，2 缴存 2 退回", () => {
+  const h = $("policyLabBody").innerHTML;
+  assert.match(h, /当前 部分失约/);
+  assert.match(h, /缺货拒绝：已缴存全部原路退回/);
+  assert.match(h, /失败合同 <strong>RC2/);
+  assert.match(h, /需 2 \/ 有 1 \/ 缺 1/);
+  assert.match(h, /transferred_qty=0，transferred_legs=0/);
+  assert.match(h, /zero_half_ok=true/);
+});
+clickLab({ labRing: "net" });
+check("缺货开关 + net：RC2 整环拒绝零转移", () => {
+  const h = $("policyLabBody").innerHTML;
+  assert.match(h, /整环拒绝：一方缺货，零转移/);
+  assert.match(h, /RC2/);
+  assert.match(h, /transferred_qty=0，transferred_legs=0/);
+});
+clickLab({ labShortage: "1" });
+check("缺货开关再次点击切回正常态", () => {
+  assert.match($("policyLabBody").innerHTML, /当前 正常/);
+});
+
+clickLab({ labAct: "pycheck" });
+check("file:// 垫片无 fetch：Python 核对走 parity 锁定文案并渲染 crosscheck-ok", () => {
+  const h = $("policyLabBody").innerHTML;
+  assert.match(h, /policy_lab_parity\.cjs/);
+  assert.match(h, /crosscheck-ok/);
+});
+
+clickAction({ policy: "staged_escrow_refund" });
+check("操作面板政策分段用完整画像 id 切 P2：20 条且按钮 active", () => {
+  assert.equal(lastRecordSeq(tbody("recordsTable")), 20);
+  assert.match($("actionPanel").innerHTML, /data-policy="staged_escrow_refund" class="active"/);
+  assert.match($("policyLabBody").innerHTML, /data-lab-policy="P2" class="active"/);
+});
+clickAction({ policy: "confirm_net_adjacent" });
+check("操作面板切回 P1：17 条且按钮 active（恢复默认候选）", () => {
+  assert.equal(lastRecordSeq(tbody("recordsTable")), 17);
+  assert.match($("actionPanel").innerHTML, /data-policy="confirm_net_adjacent" class="active"/);
 });
 
 console.log("\n[dom-smoke] 结果：" + (failures === 0 ? "全部通过" : failures + " 项失败"));

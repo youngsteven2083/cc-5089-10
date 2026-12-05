@@ -7,11 +7,13 @@ import threading
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
 
 from .scenarios import build_canonical_specs, summarize_result
 from .engine import run_spec
 from .verify import verify_result
+from .policy import resolve_policy
+from .policy_lab import build_policy_comparison
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
@@ -33,9 +35,14 @@ class TreatyHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        path = urlparse(self.path).path
+        parsed = urlparse(self.path)
+        path = parsed.path
+        query = parse_qs(parsed.query)
         if path == "/api/health":
             self._json({"ok": True, "engine": "negotreaty-python", "web_dir": str(WEB_DIR)})
+            return
+        if path == "/api/policy-lab":
+            self._json({"ok": True, "comparison": build_policy_comparison()})
             return
         if path == "/api/specs":
             specs = build_canonical_specs()
@@ -47,14 +54,20 @@ class TreatyHandler(SimpleHTTPRequestHandler):
             if key not in specs:
                 self._json({"ok": False, "error": f"未知场景 {key}"}, status=404)
                 return
-            spec = specs[key]
-            session = run_spec(spec)
+            policy_id = (query.get("policy") or [None])[0]
+            try:
+                resolve_policy(policy_id, specs[key])
+                session = run_spec(specs[key], policy=policy_id)
+            except ValueError as exc:
+                self._json({"ok": False, "error": str(exc)}, status=400)
+                return
             result = session.result()
-            report = verify_result(spec, result)
+            report = verify_result(specs[key], result)
             self._json({
                 "ok": True,
                 "key": key,
-                "spec": spec,
+                "policy_id": session.policy_id,
+                "spec": specs[key],
                 "result": result,
                 "summary": summarize_result(result),
                 "verification": report,

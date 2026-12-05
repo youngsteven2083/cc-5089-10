@@ -48,6 +48,14 @@
         <div id="actionPanel" class="action-panel"></div>
       </div>
 
+      <div class="window panel lab-panel" id="policyLabPanel">
+        <div class="window-title">
+          <span class="dot dot-teal"></span>政策实验室 · 托管清算 vs 同时净额 / P1·P2 解约规程
+          <span class="title-hint">同一固定验收局 · 同一份履约记录解释代价</span>
+        </div>
+        <div id="policyLabBody" class="lab-body"></div>
+      </div>
+
       <div class="window panel">
         <div class="window-title"><span class="dot dot-green"></span>玩家与库存（画面实际变化）</div>
         <div id="inventoryPanel" class="inventory-grid"></div>
@@ -99,6 +107,7 @@
           <button class="filter-btn" data-filter="sign" type="button">签署/承诺</button>
           <button class="filter-btn" data-filter="delivery" type="button">交割</button>
           <button class="filter-btn" data-filter="termination" type="button">解约</button>
+          <button class="filter-btn" data-filter="policy" type="button">政策/凭据</button>
           <button class="filter-btn" data-filter="breach" type="button">违约（当轮）</button>
           <button class="filter-btn" data-filter="rollback" type="button">返还/冲销</button>
         </div>
@@ -126,7 +135,7 @@
 
   <footer class="statusbar">
     <span id="statusLeft">就绪：选择局面后可双方签署、运行结算或一键跑完。</span>
-    <span id="statusRight">negotreaty v1.0 · 纯标准库引擎 / web/engine.js 同语义移植</span>
+    <span id="statusRight">negotreaty v1.1 · 纯标准库引擎 / web/engine.js 同语义移植（含政策实验室）</span>
   </footer>
 </div>
 

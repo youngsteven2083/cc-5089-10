@@ -1,0 +1,1232 @@
+{
+  "schema": "negotreaty-policy-comparison/v1",
+  "fixture_key": "two_player_extension_renedge",
+  "fixed_conditions": {
+    "players": [
+      "A 甲方·林砚",
+      "B 乙方·周珩"
+    ],
+    "initial_inventory": {
+      "A": {
+        "cloth": 2,
+        "silk": 1
+      },
+      "B": {
+        "grain": 2,
+        "chip": 1
+      }
+    },
+    "timeline": {
+      "S1_cutoff": "2026-12-04T09:30:00+08:00",
+      "S1_settle": "2026-12-04T09:40:00+08:00",
+      "extension_consent_A": "2026-12-04T13:40:00+08:00",
+      "extension_consent_B": "2026-12-04T13:45:00+08:00",
+      "stage_deposit_A": "2026-12-04T13:50:00+08:00",
+      "stage_deposit_B": "2026-12-04T13:51:00+08:00",
+      "renedge_notice_B": "2026-12-04T13:55:00+08:00",
+      "S3_cutoff": "2026-12-04T14:00:00+08:00",
+      "S3_settle": "2026-12-04T14:10:00+08:00"
+    },
+    "ring_shortage": {
+      "contract": "RC2",
+      "asset": "cloth",
+      "required": 2,
+      "available": 1
+    },
+    "input_provenance": "全部为 negotreaty/scenarios.py 内置固定构造器常量，无外部数据"
+  },
+  "profiles": [
+    {
+      "id": "confirm_net_adjacent",
+      "label": "P1 一次确认再结算 · 相邻期限裁决",
+      "confirmation": "confirm_once_then_settle",
+      "clearing": "simultaneous_net",
+      "termination": "adjacent_settlement",
+      "staging": false,
+      "credentials": true,
+      "disclosure": "notice_record_then_credentials_at_settlement",
+      "effective_point_rule": "affected_settlement.settle_time"
+    },
+    {
+      "id": "staged_escrow_refund",
+      "label": "P2 阶段保留可撤销交换 · 托管即时退回",
+      "confirmation": "staged_revocable_deposits",
+      "clearing": "escrow_release",
+      "termination": "escrow_refund_immediate",
+      "staging": true,
+      "credentials": true,
+      "disclosure": "private_receipts_at_exit_then_public_credential",
+      "effective_point_rule": "termination_notice.public_time"
+    }
+  ],
+  "extension": {
+    "P1": {
+      "profile_id": "confirm_net_adjacent",
+      "profile_label": "P1 一次确认再结算 · 相邻期限裁决",
+      "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+      "record_count": 17,
+      "record_kind_counts": {
+        "commit": 2,
+        "delivery": 2,
+        "exit_credential": 3,
+        "extension_consent": 2,
+        "settlement": 2,
+        "sign": 2,
+        "stage_deferred": 2,
+        "termination": 1,
+        "termination_notice": 1
+      },
+      "notice_record_id": "REC-0012",
+      "notice_time": "2026-12-04T13:55:00+08:00",
+      "termination_record_id": "REC-0014",
+      "effective_at": "2026-12-04T14:10:00+08:00",
+      "effective_basis": "adjacent_settlement_cutoff_rule",
+      "procedure": "confirm_net_adjacent",
+      "transferred_qty": 0,
+      "stage_deferred": [
+        {
+          "record_id": "REC-0010",
+          "at": "2026-12-04T13:50:00+08:00",
+          "title": "政策 confirm_net_adjacent（P1 一次确认再结算 · 相邻期限裁决）：不设阶段托管，《延长约·午后丝绸换筹码（延长期限 P3）》交换条件在结算生效前保留在各方手中"
+        },
+        {
+          "record_id": "REC-0011",
+          "at": "2026-12-04T13:51:00+08:00",
+          "title": "政策 confirm_net_adjacent（P1 一次确认再结算 · 相邻期限裁决）：不设阶段托管，《延长约·午后丝绸换筹码（延长期限 P3）》交换条件在结算生效前保留在各方手中"
+        }
+      ],
+      "deposits": [],
+      "refunds": [],
+      "credentials": [
+        {
+          "record_id": "REC-0015",
+          "credential_id": "XCR-001-PUB",
+          "visibility": "public",
+          "visible_to": [
+            "A",
+            "B"
+          ],
+          "credential_scope": "joint_exit_certificate",
+          "procedure": "confirm_net_adjacent",
+          "effective_at": "2026-12-04T14:10:00+08:00",
+          "title": "解约凭据 XCR-001-PUB（双方可见）：乙方·周珩 就《延长约·午后丝绸换筹码（延长期限 P3）》退场，适用规程 confirm_net_adjacent，生效时点 14:10"
+        },
+        {
+          "record_id": "REC-0016",
+          "credential_id": "XCR-002-PRV-A",
+          "visibility": "private",
+          "visible_to": [
+            "A"
+          ],
+          "credential_scope": "party_receipt",
+          "procedure": "confirm_net_adjacent",
+          "effective_at": "2026-12-04T14:10:00+08:00",
+          "title": "解约凭据 XCR-002-PRV-A（仅 甲方·林砚 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 无（本规程在结算时点生效，生效前无缴存）；规程 confirm_net_adjacent，生效 14:10"
+        },
+        {
+          "record_id": "REC-0017",
+          "credential_id": "XCR-003-PRV-B",
+          "visibility": "private",
+          "visible_to": [
+            "B"
+          ],
+          "credential_scope": "party_receipt",
+          "procedure": "confirm_net_adjacent",
+          "effective_at": "2026-12-04T14:10:00+08:00",
+          "title": "解约凭据 XCR-003-PRV-B（仅 乙方·周珩 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 无（本规程在结算时点生效，生效前无缴存）；规程 confirm_net_adjacent，生效 14:10"
+        }
+      ],
+      "reclaims": [],
+      "player_balances": {
+        "A": {
+          "cloth": 0,
+          "silk": 1,
+          "grain": 2
+        },
+        "B": {
+          "grain": 0,
+          "chip": 1,
+          "cloth": 2
+        }
+      },
+      "escrow_balances": {},
+      "party_classification": {
+        "A": {
+          "player": "A",
+          "player_name": "甲方·林砚",
+          "procedure": "confirm_net_adjacent",
+          "rule": "visible_text_and_actual_returned_chips",
+          "conditions": [
+            "可见 termination 记录的 effective_basis=adjacent_settlement_cutoff_rule",
+            "可见记录中没有任何 escrow_refund 入账给本人（生效前无资源退回）"
+          ],
+          "text_evidence": [
+            {
+              "record_id": "REC-0012",
+              "kind": "termination_notice",
+              "title": "乙方·周珩 就《延长约·午后丝绸换筹码（延长期限 P3）》送达提前解约通知（理由：extension_renedge）",
+              "credential_id": null,
+              "visibility": null
+            },
+            {
+              "record_id": "REC-0014",
+              "kind": "termination",
+              "title": "提前解约生效于 S3（14:10）：《延长约·午后丝绸换筹码（延长期限 P3）》待履行交换条件取消，不发生交割",
+              "credential_id": null,
+              "visibility": null
+            },
+            {
+              "record_id": "REC-0015",
+              "kind": "exit_credential",
+              "title": "解约凭据 XCR-001-PUB（双方可见）：乙方·周珩 就《延长约·午后丝绸换筹码（延长期限 P3）》退场，适用规程 confirm_net_adjacent，生效时点 14:10",
+              "credential_id": "XCR-001-PUB",
+              "visibility": "public"
+            },
+            {
+              "record_id": "REC-0016",
+              "kind": "exit_credential",
+              "title": "解约凭据 XCR-002-PRV-A（仅 甲方·林砚 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 无（本规程在结算时点生效，生效前无缴存）；规程 confirm_net_adjacent，生效 14:10",
+              "credential_id": "XCR-002-PRV-A",
+              "visibility": "private"
+            }
+          ],
+          "returned_lines": [],
+          "returned_chips": {},
+          "balance_after": {
+            "cloth": 0,
+            "silk": 1,
+            "grain": 2
+          },
+          "locked_credentials": [
+            {
+              "record_id": "REC-0017",
+              "credential_id": "XCR-003-PRV-B",
+              "visibility": "private",
+              "visible_to": [
+                "B"
+              ],
+              "title": "解约凭据 XCR-003-PRV-B（仅 乙方·周珩 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 无（本规程在结算时点生效，生效前无缴存）；规程 confirm_net_adjacent，生效 14:10",
+              "locked_for": "A"
+            }
+          ]
+        },
+        "B": {
+          "player": "B",
+          "player_name": "乙方·周珩",
+          "procedure": "confirm_net_adjacent",
+          "rule": "visible_text_and_actual_returned_chips",
+          "conditions": [
+            "可见 termination 记录的 effective_basis=adjacent_settlement_cutoff_rule",
+            "可见记录中没有任何 escrow_refund 入账给本人（生效前无资源退回）"
+          ],
+          "text_evidence": [
+            {
+              "record_id": "REC-0012",
+              "kind": "termination_notice",
+              "title": "乙方·周珩 就《延长约·午后丝绸换筹码（延长期限 P3）》送达提前解约通知（理由：extension_renedge）",
+              "credential_id": null,
+              "visibility": null
+            },
+            {
+              "record_id": "REC-0014",
+              "kind": "termination",
+              "title": "提前解约生效于 S3（14:10）：《延长约·午后丝绸换筹码（延长期限 P3）》待履行交换条件取消，不发生交割",
+              "credential_id": null,
+              "visibility": null
+            },
+            {
+              "record_id": "REC-0015",
+              "kind": "exit_credential",
+              "title": "解约凭据 XCR-001-PUB（双方可见）：乙方·周珩 就《延长约·午后丝绸换筹码（延长期限 P3）》退场，适用规程 confirm_net_adjacent，生效时点 14:10",
+              "credential_id": "XCR-001-PUB",
+              "visibility": "public"
+            },
+            {
+              "record_id": "REC-0017",
+              "kind": "exit_credential",
+              "title": "解约凭据 XCR-003-PRV-B（仅 乙方·周珩 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 无（本规程在结算时点生效，生效前无缴存）；规程 confirm_net_adjacent，生效 14:10",
+              "credential_id": "XCR-003-PRV-B",
+              "visibility": "private"
+            }
+          ],
+          "returned_lines": [],
+          "returned_chips": {},
+          "balance_after": {
+            "grain": 0,
+            "chip": 1,
+            "cloth": 2
+          },
+          "locked_credentials": [
+            {
+              "record_id": "REC-0016",
+              "credential_id": "XCR-002-PRV-A",
+              "visibility": "private",
+              "visible_to": [
+                "A"
+              ],
+              "title": "解约凭据 XCR-002-PRV-A（仅 甲方·林砚 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 无（本规程在结算时点生效，生效前无缴存）；规程 confirm_net_adjacent，生效 14:10",
+              "locked_for": "B"
+            }
+          ]
+        }
+      },
+      "audit_ok": true,
+      "audit": {
+        "replay_ok": true,
+        "non_negative": true,
+        "balance_match_measured": true,
+        "all_conserved": true,
+        "replay_errors": [],
+        "balance_diff": []
+      },
+      "independent_recompute_ok": true
+    },
+    "P2": {
+      "profile_id": "staged_escrow_refund",
+      "profile_label": "P2 阶段保留可撤销交换 · 托管即时退回",
+      "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+      "record_count": 20,
+      "record_kind_counts": {
+        "commit": 2,
+        "delivery": 2,
+        "escrow_deposit": 2,
+        "escrow_refund": 2,
+        "exit_credential": 3,
+        "extension_consent": 2,
+        "session_closed": 1,
+        "settlement": 2,
+        "sign": 2,
+        "termination": 1,
+        "termination_notice": 1
+      },
+      "notice_record_id": "REC-0012",
+      "notice_time": "2026-12-04T13:55:00+08:00",
+      "termination_record_id": "REC-0015",
+      "effective_at": "2026-12-04T13:55:00+08:00",
+      "effective_basis": "escrow_refund_immediate",
+      "procedure": "staged_escrow_refund",
+      "transferred_qty": 0,
+      "stage_deferred": [],
+      "deposits": [
+        {
+          "record_id": "REC-0010",
+          "asset": "silk",
+          "asset_name": "丝绸",
+          "qty": 1,
+          "from_player": "A",
+          "to_player": "ESCROW_TE2",
+          "at": "2026-12-04T13:50:00+08:00",
+          "reverses_record_id": null
+        },
+        {
+          "record_id": "REC-0011",
+          "asset": "chip",
+          "asset_name": "筹码",
+          "qty": 1,
+          "from_player": "B",
+          "to_player": "ESCROW_TE2",
+          "at": "2026-12-04T13:51:00+08:00",
+          "reverses_record_id": null
+        }
+      ],
+      "refunds": [
+        {
+          "record_id": "REC-0013",
+          "asset": "silk",
+          "asset_name": "丝绸",
+          "qty": 1,
+          "from_player": "ESCROW_TE2",
+          "to_player": "A",
+          "at": "2026-12-04T13:55:00+08:00",
+          "reverses_record_id": "REC-0010"
+        },
+        {
+          "record_id": "REC-0014",
+          "asset": "chip",
+          "asset_name": "筹码",
+          "qty": 1,
+          "from_player": "ESCROW_TE2",
+          "to_player": "B",
+          "at": "2026-12-04T13:55:00+08:00",
+          "reverses_record_id": "REC-0011"
+        }
+      ],
+      "credentials": [
+        {
+          "record_id": "REC-0016",
+          "credential_id": "XCR-001-PUB",
+          "visibility": "public",
+          "visible_to": [
+            "A",
+            "B"
+          ],
+          "credential_scope": "joint_exit_certificate",
+          "procedure": "staged_escrow_refund",
+          "effective_at": "2026-12-04T13:55:00+08:00",
+          "title": "解约凭据 XCR-001-PUB（双方可见）：乙方·周珩 就《延长约·午后丝绸换筹码（延长期限 P3）》退场，适用规程 staged_escrow_refund，生效时点 13:55"
+        },
+        {
+          "record_id": "REC-0017",
+          "credential_id": "XCR-002-PRV-A",
+          "visibility": "private",
+          "visible_to": [
+            "A"
+          ],
+          "credential_scope": "party_receipt",
+          "procedure": "staged_escrow_refund",
+          "effective_at": "2026-12-04T13:55:00+08:00",
+          "title": "解约凭据 XCR-002-PRV-A（仅 甲方·林砚 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 丝绸×1；规程 staged_escrow_refund，生效 13:55"
+        },
+        {
+          "record_id": "REC-0018",
+          "credential_id": "XCR-003-PRV-B",
+          "visibility": "private",
+          "visible_to": [
+            "B"
+          ],
+          "credential_scope": "party_receipt",
+          "procedure": "staged_escrow_refund",
+          "effective_at": "2026-12-04T13:55:00+08:00",
+          "title": "解约凭据 XCR-003-PRV-B（仅 乙方·周珩 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 筹码×1；规程 staged_escrow_refund，生效 13:55"
+        }
+      ],
+      "reclaims": [
+        {
+          "id": "RCL-001",
+          "asset": "silk",
+          "qty": 1,
+          "original_owner": "A",
+          "source": "staged_escrow_refund",
+          "related_record_id": "REC-0013"
+        },
+        {
+          "id": "RCL-002",
+          "asset": "chip",
+          "qty": 1,
+          "original_owner": "B",
+          "source": "staged_escrow_refund",
+          "related_record_id": "REC-0014"
+        }
+      ],
+      "player_balances": {
+        "A": {
+          "cloth": 0,
+          "silk": 1,
+          "grain": 2
+        },
+        "B": {
+          "grain": 0,
+          "chip": 1,
+          "cloth": 2
+        }
+      },
+      "escrow_balances": {
+        "ESCROW_TE2": {
+          "silk": 0,
+          "chip": 0
+        }
+      },
+      "party_classification": {
+        "A": {
+          "player": "A",
+          "player_name": "甲方·林砚",
+          "procedure": "staged_escrow_refund",
+          "rule": "visible_text_and_actual_returned_chips",
+          "conditions": [
+            "可见记录中存在 escrow_refund 且接收方为本人（实际退还筹码）",
+            "或可见 exit_credential.procedure=staged_escrow_refund（凭据文字自述规程）"
+          ],
+          "text_evidence": [
+            {
+              "record_id": "REC-0012",
+              "kind": "termination_notice",
+              "title": "乙方·周珩 就《延长约·午后丝绸换筹码（延长期限 P3）》送达提前解约通知（理由：extension_renedge）",
+              "credential_id": null,
+              "visibility": null
+            },
+            {
+              "record_id": "REC-0013",
+              "kind": "escrow_refund",
+              "title": "[托管即时退回] 丝绸×1 由托管账户 ESCROW_TE2 原路退回 甲方·林砚（TE2 反悔退场）",
+              "credential_id": null,
+              "visibility": null
+            },
+            {
+              "record_id": "REC-0014",
+              "kind": "escrow_refund",
+              "title": "[托管即时退回] 筹码×1 由托管账户 ESCROW_TE2 原路退回 乙方·周珩（TE2 反悔退场）",
+              "credential_id": null,
+              "visibility": null
+            },
+            {
+              "record_id": "REC-0015",
+              "kind": "termination",
+              "title": "提前解约即时生效于送达时点 13:55：《延长约·午后丝绸换筹码（延长期限 P3）》按 staged_escrow_refund 规程退场，阶段托管资源已原路退回",
+              "credential_id": null,
+              "visibility": null
+            },
+            {
+              "record_id": "REC-0016",
+              "kind": "exit_credential",
+              "title": "解约凭据 XCR-001-PUB（双方可见）：乙方·周珩 就《延长约·午后丝绸换筹码（延长期限 P3）》退场，适用规程 staged_escrow_refund，生效时点 13:55",
+              "credential_id": "XCR-001-PUB",
+              "visibility": "public"
+            },
+            {
+              "record_id": "REC-0017",
+              "kind": "exit_credential",
+              "title": "解约凭据 XCR-002-PRV-A（仅 甲方·林砚 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 丝绸×1；规程 staged_escrow_refund，生效 13:55",
+              "credential_id": "XCR-002-PRV-A",
+              "visibility": "private"
+            }
+          ],
+          "returned_lines": [
+            {
+              "record_id": "REC-0013",
+              "asset": "silk",
+              "asset_name": "丝绸",
+              "qty": 1,
+              "from_player": "ESCROW_TE2",
+              "at": "2026-12-04T13:55:00+08:00"
+            }
+          ],
+          "returned_chips": {
+            "silk": 1
+          },
+          "balance_after": {
+            "cloth": 0,
+            "silk": 1,
+            "grain": 2
+          },
+          "locked_credentials": [
+            {
+              "record_id": "REC-0018",
+              "credential_id": "XCR-003-PRV-B",
+              "visibility": "private",
+              "visible_to": [
+                "B"
+              ],
+              "title": "解约凭据 XCR-003-PRV-B（仅 乙方·周珩 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 筹码×1；规程 staged_escrow_refund，生效 13:55",
+              "locked_for": "A"
+            }
+          ]
+        },
+        "B": {
+          "player": "B",
+          "player_name": "乙方·周珩",
+          "procedure": "staged_escrow_refund",
+          "rule": "visible_text_and_actual_returned_chips",
+          "conditions": [
+            "可见记录中存在 escrow_refund 且接收方为本人（实际退还筹码）",
+            "或可见 exit_credential.procedure=staged_escrow_refund（凭据文字自述规程）"
+          ],
+          "text_evidence": [
+            {
+              "record_id": "REC-0012",
+              "kind": "termination_notice",
+              "title": "乙方·周珩 就《延长约·午后丝绸换筹码（延长期限 P3）》送达提前解约通知（理由：extension_renedge）",
+              "credential_id": null,
+              "visibility": null
+            },
+            {
+              "record_id": "REC-0013",
+              "kind": "escrow_refund",
+              "title": "[托管即时退回] 丝绸×1 由托管账户 ESCROW_TE2 原路退回 甲方·林砚（TE2 反悔退场）",
+              "credential_id": null,
+              "visibility": null
+            },
+            {
+              "record_id": "REC-0014",
+              "kind": "escrow_refund",
+              "title": "[托管即时退回] 筹码×1 由托管账户 ESCROW_TE2 原路退回 乙方·周珩（TE2 反悔退场）",
+              "credential_id": null,
+              "visibility": null
+            },
+            {
+              "record_id": "REC-0015",
+              "kind": "termination",
+              "title": "提前解约即时生效于送达时点 13:55：《延长约·午后丝绸换筹码（延长期限 P3）》按 staged_escrow_refund 规程退场，阶段托管资源已原路退回",
+              "credential_id": null,
+              "visibility": null
+            },
+            {
+              "record_id": "REC-0016",
+              "kind": "exit_credential",
+              "title": "解约凭据 XCR-001-PUB（双方可见）：乙方·周珩 就《延长约·午后丝绸换筹码（延长期限 P3）》退场，适用规程 staged_escrow_refund，生效时点 13:55",
+              "credential_id": "XCR-001-PUB",
+              "visibility": "public"
+            },
+            {
+              "record_id": "REC-0018",
+              "kind": "exit_credential",
+              "title": "解约凭据 XCR-003-PRV-B（仅 乙方·周珩 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 筹码×1；规程 staged_escrow_refund，生效 13:55",
+              "credential_id": "XCR-003-PRV-B",
+              "visibility": "private"
+            }
+          ],
+          "returned_lines": [
+            {
+              "record_id": "REC-0014",
+              "asset": "chip",
+              "asset_name": "筹码",
+              "qty": 1,
+              "from_player": "ESCROW_TE2",
+              "at": "2026-12-04T13:55:00+08:00"
+            }
+          ],
+          "returned_chips": {
+            "chip": 1
+          },
+          "balance_after": {
+            "grain": 0,
+            "chip": 1,
+            "cloth": 2
+          },
+          "locked_credentials": [
+            {
+              "record_id": "REC-0017",
+              "credential_id": "XCR-002-PRV-A",
+              "visibility": "private",
+              "visible_to": [
+                "A"
+              ],
+              "title": "解约凭据 XCR-002-PRV-A（仅 甲方·林砚 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 丝绸×1；规程 staged_escrow_refund，生效 13:55",
+              "locked_for": "B"
+            }
+          ]
+        }
+      },
+      "audit_ok": true,
+      "audit": {
+        "replay_ok": true,
+        "non_negative": true,
+        "balance_match_measured": true,
+        "all_conserved": true,
+        "replay_errors": [],
+        "balance_diff": []
+      },
+      "independent_recompute_ok": true
+    },
+    "anchors": [
+      {
+        "key": "s1_settle",
+        "label": "S1 原约结算（两种规程共享的已完成履约）",
+        "time": "2026-12-04T09:40:00+08:00",
+        "P1": {
+          "record_ids": [
+            "REC-0005",
+            "REC-0006"
+          ]
+        },
+        "P2": {
+          "record_ids": [
+            "REC-0005",
+            "REC-0006"
+          ]
+        }
+      },
+      {
+        "key": "consent_a",
+        "label": "甲方 13:40 同意延长 TE2",
+        "time": "2026-12-04T13:40:00+08:00",
+        "P1": {
+          "record_ids": [
+            "REC-0007"
+          ]
+        },
+        "P2": {
+          "record_ids": [
+            "REC-0007"
+          ]
+        }
+      },
+      {
+        "key": "consent_b",
+        "label": "乙方 13:45 同意延长 TE2",
+        "time": "2026-12-04T13:45:00+08:00",
+        "P1": {
+          "record_ids": [
+            "REC-0008"
+          ]
+        },
+        "P2": {
+          "record_ids": [
+            "REC-0008"
+          ]
+        }
+      },
+      {
+        "key": "stage_a",
+        "label": "甲方 13:50 阶段动作（P1=跳过 / P2=缴存丝绸×1）",
+        "time": "2026-12-04T13:50:00+08:00",
+        "P1": {
+          "record_ids": []
+        },
+        "P2": {
+          "record_ids": [
+            "REC-0010"
+          ]
+        }
+      },
+      {
+        "key": "stage_b",
+        "label": "乙方 13:51 阶段动作（P1=跳过 / P2=缴存筹码×1）",
+        "time": "2026-12-04T13:51:00+08:00",
+        "P1": {
+          "record_ids": []
+        },
+        "P2": {
+          "record_ids": [
+            "REC-0011"
+          ]
+        }
+      },
+      {
+        "key": "renedge_notice",
+        "label": "乙方 13:55 反悔并送达解约通知",
+        "time": "2026-12-04T13:55:00+08:00",
+        "P1": {
+          "record_ids": [
+            "REC-0012"
+          ]
+        },
+        "P2": {
+          "record_ids": [
+            "REC-0012"
+          ]
+        }
+      },
+      {
+        "key": "effect_point",
+        "label": "解约生效点（P1=S3 的 14:10；P2=通知的 13:55）",
+        "time": null,
+        "P1": {
+          "record_ids": [
+            "REC-0014"
+          ],
+          "refund_record_ids": []
+        },
+        "P2": {
+          "record_ids": [
+            "REC-0015"
+          ],
+          "refund_record_ids": [
+            "REC-0013",
+            "REC-0014"
+          ]
+        }
+      },
+      {
+        "key": "s3_close",
+        "label": "S3 14:10 结算栏落点（P1 裁决生效 / P2 跳过关闭）",
+        "time": "2026-12-04T14:10:00+08:00",
+        "P1": {
+          "record_ids": [
+            "REC-0013",
+            "REC-0014",
+            "REC-0015",
+            "REC-0016",
+            "REC-0017"
+          ]
+        },
+        "P2": {
+          "record_ids": [
+            "REC-0019",
+            "REC-0020"
+          ]
+        }
+      }
+    ]
+  },
+  "ring_matrix": [
+    {
+      "world": "ring_cyclic_normal",
+      "shortage": false,
+      "mode": "simultaneous",
+      "status": "settled_simultaneous",
+      "delivered_count": 6,
+      "deposit_count": 0,
+      "refund_count": 0,
+      "rollback_count": 0,
+      "reclaim_count": 0,
+      "failed_contracts": [],
+      "zero_half_ok": true,
+      "failed_contract_ids": [],
+      "player_balances": {
+        "A": {
+          "silk": 0,
+          "chip": 0,
+          "grain": 2
+        },
+        "B": {
+          "grain": 0,
+          "chip": 0,
+          "cloth": 2
+        },
+        "C": {
+          "cloth": 0,
+          "chip": 0,
+          "silk": 2
+        },
+        "D": {
+          "chip": 0
+        }
+      },
+      "escrow_account": null,
+      "escrow_balance_after": null,
+      "inventory_passed": true,
+      "audit_ok": true
+    },
+    {
+      "world": "ring_cyclic_normal",
+      "shortage": false,
+      "mode": "net",
+      "status": "settled_net",
+      "delivered_count": 3,
+      "deposit_count": 0,
+      "refund_count": 0,
+      "rollback_count": 0,
+      "reclaim_count": 0,
+      "failed_contracts": [],
+      "zero_half_ok": true,
+      "failed_contract_ids": [],
+      "player_balances": {
+        "A": {
+          "silk": 0,
+          "grain": 2
+        },
+        "B": {
+          "grain": 0,
+          "cloth": 2
+        },
+        "C": {
+          "cloth": 0,
+          "silk": 2
+        },
+        "D": {
+          "chip": 0
+        }
+      },
+      "escrow_account": null,
+      "escrow_balance_after": null,
+      "inventory_passed": true,
+      "audit_ok": true
+    },
+    {
+      "world": "ring_cyclic_normal",
+      "shortage": false,
+      "mode": "escrow",
+      "status": "settled_escrow",
+      "delivered_count": 3,
+      "deposit_count": 3,
+      "refund_count": 0,
+      "rollback_count": 0,
+      "reclaim_count": 0,
+      "failed_contracts": [],
+      "zero_half_ok": true,
+      "failed_contract_ids": [],
+      "player_balances": {
+        "A": {
+          "silk": 0,
+          "grain": 2
+        },
+        "B": {
+          "grain": 0,
+          "cloth": 2
+        },
+        "C": {
+          "cloth": 0,
+          "silk": 2
+        },
+        "D": {
+          "chip": 0
+        }
+      },
+      "escrow_account": "ESCROW_RUN_01",
+      "escrow_balance_after": {
+        "grain": 0,
+        "silk": 0,
+        "cloth": 0
+      },
+      "inventory_passed": true,
+      "audit_ok": true
+    },
+    {
+      "world": "ring_partial_default",
+      "shortage": true,
+      "mode": "simultaneous",
+      "status": "rejected_shortage",
+      "delivered_count": 0,
+      "deposit_count": 0,
+      "refund_count": 0,
+      "rollback_count": 0,
+      "reclaim_count": 0,
+      "failed_contracts": [
+        {
+          "contract_id": "RC2",
+          "owner_player": "C",
+          "shortfall": {
+            "asset": "cloth",
+            "required": 2,
+            "available": 1,
+            "missing": 1
+          },
+          "transferred_qty": 0,
+          "transferred_legs": 0,
+          "rule": "失败合同不转移半份资源：整约原子失败，任何一条腿都不交割"
+        }
+      ],
+      "zero_half_ok": true,
+      "failed_contract_ids": [
+        "RC2"
+      ],
+      "player_balances": {
+        "A": {
+          "silk": 2
+        },
+        "B": {
+          "grain": 2
+        },
+        "C": {
+          "cloth": 1
+        },
+        "D": {
+          "chip": 0
+        }
+      },
+      "escrow_account": null,
+      "escrow_balance_after": null,
+      "inventory_passed": false,
+      "audit_ok": true
+    },
+    {
+      "world": "ring_partial_default",
+      "shortage": true,
+      "mode": "net",
+      "status": "rejected_shortage",
+      "delivered_count": 0,
+      "deposit_count": 0,
+      "refund_count": 0,
+      "rollback_count": 0,
+      "reclaim_count": 0,
+      "failed_contracts": [
+        {
+          "contract_id": "RC2",
+          "owner_player": "C",
+          "shortfall": {
+            "asset": "cloth",
+            "required": 2,
+            "available": 1,
+            "missing": 1
+          },
+          "transferred_qty": 0,
+          "transferred_legs": 0,
+          "mode": "net",
+          "rule": "失败合同不转移半份资源：整约/整批原子失败，任何一条腿都不交割；托管模式下已缴存部分在释放前全额原路退回"
+        }
+      ],
+      "zero_half_ok": true,
+      "failed_contract_ids": [
+        "RC2"
+      ],
+      "player_balances": {
+        "A": {
+          "silk": 2
+        },
+        "B": {
+          "grain": 2
+        },
+        "C": {
+          "cloth": 1
+        },
+        "D": {
+          "chip": 0
+        }
+      },
+      "escrow_account": null,
+      "escrow_balance_after": null,
+      "inventory_passed": false,
+      "audit_ok": true
+    },
+    {
+      "world": "ring_partial_default",
+      "shortage": true,
+      "mode": "escrow",
+      "status": "rejected_escrow_refunded",
+      "delivered_count": 0,
+      "deposit_count": 2,
+      "refund_count": 2,
+      "rollback_count": 0,
+      "reclaim_count": 2,
+      "failed_contracts": [
+        {
+          "contract_id": "RC2",
+          "owner_player": "C",
+          "shortfall": {
+            "asset": "cloth",
+            "required": 2,
+            "available": 1,
+            "missing": 1
+          },
+          "transferred_qty": 0,
+          "transferred_legs": 0,
+          "mode": "escrow",
+          "rule": "失败合同不转移半份资源：整约/整批原子失败，任何一条腿都不交割；托管模式下已缴存部分在释放前全额原路退回"
+        }
+      ],
+      "zero_half_ok": true,
+      "failed_contract_ids": [
+        "RC2"
+      ],
+      "player_balances": {
+        "A": {
+          "silk": 2
+        },
+        "B": {
+          "grain": 2
+        },
+        "C": {
+          "cloth": 1
+        },
+        "D": {
+          "chip": 0
+        }
+      },
+      "escrow_account": "ESCROW_RUN_01",
+      "escrow_balance_after": {
+        "grain": 0,
+        "silk": 0
+      },
+      "inventory_passed": false,
+      "audit_ok": true
+    }
+  ],
+  "judgment_rules": [
+    {
+      "id": "classify_procedure_from_party_view",
+      "rule": "离席方重开本人交易记录：若可见 escrow_refund 且接收方为本人，或可见 exit_credential.procedure=staged_escrow_refund，判定为 P2 阶段托管即时退回；否则若可见 termination.effective_basis=adjacent_settlement_cutoff_rule，判定为 P1 一次确认再结算；否则 unknown。",
+      "dual_evidence": "可见凭据文字 + 台账实际退还筹码必须一致，二者冲突时以实际退还为准并标记。"
+    },
+    {
+      "id": "effective_point_acceptance",
+      "rule": "同一延长反悔固定局：P1 的 TE2 termination.effective_at 必须等于 S3 结算时点 14:10（顺延相邻期限）；P2 必须等于反悔通知送达时点 13:55（托管即时退回），相差 75 分钟。"
+    },
+    {
+      "id": "failed_contract_zero_half",
+      "rule": "任何失败合同 failed_contracts[].transferred_qty=0 且 transferred_legs=0；环形缺货用例 RC2（C 布匹需 2 仅有 1）不得有任何半份资源转移；托管模式已缴存部分必须在释放前全额原路退回。"
+    },
+    {
+      "id": "credential_asymmetric_visibility",
+      "rule": "每次退场出具 1 份 public 凭据（visible_to=[A,B]）与 2 份 private 回执（visible_to 仅本人）；A 的视图含 PRV-A 但 PRV-B 仅以锁定占位出现，反之亦然。"
+    },
+    {
+      "id": "same_input_same_anchor_sequence",
+      "rule": "P1/P2 两次运行使用同一份 spec（同一 input_hash），且 REC-0001 至通知前的记录序列（S1 交割、两次延长同意）完全相同；分叉只发生在 stage_deposit 之后。"
+    }
+  ],
+  "rule_choice": {
+    "executable_switch": {
+      "python_api": "Session(spec, policy='confirm_net_adjacent'|'staged_escrow_refund').run_script()",
+      "cli": "python3 -m negotreaty scenario two_player_extension_renedge --policy <profile>",
+      "http": "GET /api/policy-lab；POST 由 Web 引擎以 policy 参数运行（app.js 政策分段）",
+      "web": "虚拟桌面「政策实验室」面板 P1/P2 分段切换；局面操作面板同样按画像执行",
+      "profiles": [
+        {
+          "id": "confirm_net_adjacent",
+          "label": "P1 一次确认再结算 · 相邻期限裁决",
+          "termination": "adjacent_settlement",
+          "staging": false
+        },
+        {
+          "id": "staged_escrow_refund",
+          "label": "P2 阶段保留可撤销交换 · 托管即时退回",
+          "termination": "escrow_refund_immediate",
+          "staging": true
+        }
+      ]
+    },
+    "ring_cyclic_feasible": {
+      "choose": "net",
+      "implementation_label": "同时净额交割（net_settlement，3 条净腿）",
+      "measured_cost": {
+        "simultaneous": {
+          "records_deliveries": 6,
+          "postings": 6,
+          "custody_accounts": 0,
+          "status": "settled_simultaneous"
+        },
+        "net": {
+          "records_deliveries": 3,
+          "postings": 3,
+          "custody_accounts": 0,
+          "status": "settled_net"
+        },
+        "escrow": {
+          "deposit_postings": 3,
+          "release_postings": 3,
+          "total_postings": 6,
+          "custody_accounts": [
+            "ESCROW_RUN_01"
+          ],
+          "status": "settled_escrow"
+        }
+      },
+      "reason": "环可行且净头寸非负时，净额交割把 6 条毛腿（含筹码 3 环全额抵消）压缩为 3 条净腿，与 simultaneous/escrow 终态完全相同；net 无托管占用、过账最少，作为循环条约的实测规则选择。"
+    },
+    "ring_partial_default": {
+      "choose": "atomic_reject_or_escrow_refund",
+      "implementation_label": "批次前校验原子拒绝（net/simultaneous）；已缴存则托管释放前全额退回（escrow）",
+      "measured_cost": {
+        "simultaneous": {
+          "status": "rejected_shortage",
+          "delivered": 0,
+          "refunds": 0,
+          "failed_contracts": [
+            "RC2"
+          ]
+        },
+        "net": {
+          "status": "rejected_shortage",
+          "delivered": 0,
+          "refunds": 0,
+          "failed_contracts": [
+            "RC2"
+          ]
+        },
+        "escrow": {
+          "status": "rejected_escrow_refunded",
+          "deposits_collected": 2,
+          "refunds_returned": 2,
+          "failed_contracts": [
+            "RC2"
+          ]
+        }
+      },
+      "reason": "C 布匹需 2 仅有 1（RC2）：三种实现都保证 RC2 零转移半份；net/simultaneous 在入账前按净头寸判定并原子拒绝、零移动代价最低；escrow 先收净缴存，失败时把已收的 RC1 粮食×2 原路退回并登记 RCL，适合“先保留可撤销交换”的政策叙事，资源退回与凭据更显式。"
+    },
+    "two_player_extension_renedge": {
+      "choose": "staged_escrow_refund",
+      "default_profile": "staged_escrow_refund",
+      "p1_effective_at": "2026-12-04T14:10:00+08:00",
+      "p2_effective_at": "2026-12-04T13:55:00+08:00",
+      "effective_point_delay_minutes": 75,
+      "measured_reason": [
+        "验收局面中 A 13:40 同意、B 13:45 同意延长，B 13:55 反悔；P1 受 EC-EXT-02 相邻截止规则约束，生效点推迟到 S3 结算 14:10（延迟 75 分钟），期间 TE2 交换未交割但也无资源锁定。",
+        "P2 在通知送达 13:55 即生效，A 的丝绸×1 与 B 的筹码×1 经 escrow_refund 实际原路退回（RCL-001/RCL-002），并出具公共凭据与 A/B 私有回执；A、B 离席后各自重开记录，仅凭可见文字与退还筹码即可判定规程。",
+        "两套规程最终玩家余额完全相同（A 布0/丝1/粮2，B 粮0/筹1/布2），差别在生效时点、资源锁定时长与信息公开时点，而非终态分配。"
+      ],
+      "retained_comparison_basis": {
+        "key": "two_player_after",
+        "clause": "EC-2P-01",
+        "rule": "first_settlement_with_cutoff_at_or_after_notice",
+        "basis": "09:35 通知晚于 S1 截止 09:30，按相邻期限影响 S2（10:10）；作为 P1 相邻裁决规程的留存对照局与默认桌面入口。"
+      }
+    },
+    "default_profile": "staged_escrow_refund",
+    "profile_switch_note": "默认选 P2 用于“延长后一方反悔”的验收决策（即时生效+实际退回+分级凭据）；P1 作为合规的一次确认再结算候选保留，legacy 画像保证七个既有局面语义不变。",
+    "all_checks_pass": true
+  },
+  "checks": [
+    {
+      "check": "same_input_hash_p1_p2",
+      "pass": true,
+      "detail": "P1=sha256:16295cd59b7b632de95… P2=sha256:16295cd59b7b632de95…"
+    },
+    {
+      "check": "p1_effective_at_s3_1410",
+      "pass": true,
+      "detail": "effective_at=2026-12-04T14:10:00+08:00 basis=adjacent_settlement_cutoff_rule"
+    },
+    {
+      "check": "p2_effective_at_notice_1355",
+      "pass": true,
+      "detail": "effective_at=2026-12-04T13:55:00+08:00 basis=escrow_refund_immediate"
+    },
+    {
+      "check": "p2_actual_refunds_silk1_chip1",
+      "pass": true,
+      "detail": "A returned={'silk': 1}；B returned={'chip': 1}；refund_records=2"
+    },
+    {
+      "check": "p1_no_refund_before_settlement",
+      "pass": true,
+      "detail": "refunds=0 deposits=0 deferred=2"
+    },
+    {
+      "check": "both_profiles_audit_and_recompute",
+      "pass": true,
+      "detail": "P1 audit=True recompute=True；P2 audit=True recompute=True"
+    },
+    {
+      "check": "classifier_p1_adjacent_for_both_parties",
+      "pass": true,
+      "detail": "A=confirm_net_adjacent B=confirm_net_adjacent"
+    },
+    {
+      "check": "classifier_p2_escrow_for_both_parties",
+      "pass": true,
+      "detail": "A=staged_escrow_refund B=staged_escrow_refund"
+    },
+    {
+      "check": "credential_visibility_A",
+      "pass": true,
+      "detail": "A 私有回执可见、对方私有回执被锁定：P2 locked=['XCR-003-PRV-B']"
+    },
+    {
+      "check": "credential_visibility_B",
+      "pass": true,
+      "detail": "B 私有回执可见、对方私有回执被锁定：P2 locked=['XCR-002-PRV-A']"
+    },
+    {
+      "check": "ring_audit_ring_cyclic_normal_simultaneous",
+      "pass": true,
+      "detail": "status=settled_simultaneous delivered=6 deposits=0 refunds=0"
+    },
+    {
+      "check": "ring_audit_ring_cyclic_normal_net",
+      "pass": true,
+      "detail": "status=settled_net delivered=3 deposits=0 refunds=0"
+    },
+    {
+      "check": "ring_audit_ring_cyclic_normal_escrow",
+      "pass": true,
+      "detail": "status=settled_escrow delivered=3 deposits=3 refunds=0"
+    },
+    {
+      "check": "ring_audit_ring_partial_default_simultaneous",
+      "pass": true,
+      "detail": "status=rejected_shortage delivered=0 deposits=0 refunds=0"
+    },
+    {
+      "check": "ring_audit_ring_partial_default_net",
+      "pass": true,
+      "detail": "status=rejected_shortage delivered=0 deposits=0 refunds=0"
+    },
+    {
+      "check": "ring_audit_ring_partial_default_escrow",
+      "pass": true,
+      "detail": "status=rejected_escrow_refunded delivered=0 deposits=2 refunds=2"
+    },
+    {
+      "check": "ring_shortage_all_modes_zero_half",
+      "pass": true,
+      "detail": "simultaneous:rejected_shortage:['RC2']; net:rejected_shortage:['RC2']; escrow:rejected_escrow_refunded:['RC2']"
+    },
+    {
+      "check": "ring_normal_three_implementations_same_final_balances",
+      "pass": true,
+      "detail": "sim={'A': {'grain': 2}, 'B': {'cloth': 2}, 'C': {'silk': 2}} net={'A': {'grain': 2}, 'B': {'cloth': 2}, 'C': {'silk': 2}} escrow={'A': {'grain': 2}, 'B': {'cloth': 2}, 'C': {'silk': 2}}（已归一化零值键）"
+    },
+    {
+      "check": "ring_escrow_normal_account_emptied",
+      "pass": true,
+      "detail": "escrow_balance_after={'grain': 0, 'silk': 0, 'cloth': 0}"
+    },
+    {
+      "check": "ring_shortage_escrow_refunds_collected_deposits",
+      "pass": true,
+      "detail": "status=rejected_escrow_refunded deposits=2 refunds=2"
+    }
+  ],
+  "ok": true
+}

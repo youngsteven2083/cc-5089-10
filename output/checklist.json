@@ -71,7 +71,42 @@
   },
   {
     "requirement": "独立复算履约记录并比对实测",
-    "evidence": "verification_report.ok=True；checks=10 项",
+    "evidence": "verification_report.ok=True；checks=11 项",
+    "pass": true
+  },
+  {
+    "requirement": "政策切换可执行：P1 一次确认再结算 / P2 阶段托管即时退回（Python API+CLI+HTTP+Web）",
+    "evidence": "negotreaty/policy.py；Session(spec, policy=...)；cli scenario --policy；webserver /api/policy-lab；web/app.js 政策实验室",
+    "pass": true
+  },
+  {
+    "requirement": "验收局：A 同意延长而 B 反悔，两种协议生效点不同（P1=S3 14:10，P2=通知 13:55）",
+    "evidence": "P1 effective_at=2026-12-04T14:10:00+08:00 basis=adjacent_settlement_cutoff_rule term=REC-0014；P2 effective_at=2026-12-04T13:55:00+08:00 basis=escrow_refund_immediate term=REC-0015",
+    "pass": true
+  },
+  {
+    "requirement": "P2 实际退还筹码（A 丝绸×1、B 筹码×1）并留退回/收回记录",
+    "evidence": "refunds=[('REC-0013', 'silk', 1, 'A'), ('REC-0014', 'chip', 1, 'B')]；reclaims=[('RCL-001', 'silk', 1), ('RCL-002', 'chip', 1)]",
+    "pass": true
+  },
+  {
+    "requirement": "解约凭据双方可见程度不同：1 份公共 + A/B 各 1 份私有；分方重开记录可判定规程",
+    "evidence": "credentials=[('XCR-001-PUB', 'public', ['A', 'B']), ('XCR-002-PRV-A', 'private', ['A']), ('XCR-003-PRV-B', 'private', ['B'])]；classify A=staged_escrow_refund B=staged_escrow_refund；P1 classify A=confirm_net_adjacent",
+    "pass": true
+  },
+  {
+    "requirement": "循环条约比较托管与同时净额交割：正常环三实现终态一致、净额仅 3 腿",
+    "evidence": "simultaneous:settled_simultaneous/delivered=6/deposits=0/refunds=0; net:settled_net/delivered=3/deposits=0/refunds=0; escrow:settled_escrow/delivered=3/deposits=3/refunds=0",
+    "pass": true
+  },
+  {
+    "requirement": "环形部分失约（C 布匹 1/2）：失败合同 RC2 不转移半份资源，托管已收缴存原路退回",
+    "evidence": "simultaneous:rejected_shortage/zero_half=True/failed=['RC2']/refunds=0; net:rejected_shortage/zero_half=True/failed=['RC2']/refunds=0; escrow:rejected_escrow_refunded/zero_half=True/failed=['RC2']/refunds=2",
+    "pass": true
+  },
+  {
+    "requirement": "依据实测履约记录选择默认政策并留存 EC 双人局比较依据",
+    "evidence": "default_profile=staged_escrow_refund；retained_basis=two_player_after/EC-2P-01；artifact=output/policy_comparison.json",
     "pass": true
   }
 ]

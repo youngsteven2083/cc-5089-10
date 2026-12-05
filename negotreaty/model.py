@@ -75,4 +75,9 @@ RECORD_KINDS = {
     "ring_failed",       # 环清算失败
     "deadlock",          # 拆约顺序无法启动环
     "reclaim",           # 必须原主收回的资产
+    "extension_consent",  # 一方同意延长条约（延长确认）
+    "stage_deferred",    # 一次确认模式下跳过阶段托管
+    "escrow_deposit",    # 阶段托管缴存（可撤销交换入托管账户）
+    "escrow_refund",     # 托管解约/失败后原路退回
+    "exit_credential",   # 分级可见的解约凭据（公开/单方私有）
 }

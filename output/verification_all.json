@@ -38,7 +38,12 @@
         {
           "check": "final_balances_match",
           "pass": true,
-          "detail": "复算终态={'A': {'cloth': 0, 'silk': 1, 'grain': 2}, 'B': {'grain': 0, 'chip': 1, 'cloth': 2}} 实测={'A': {'cloth': 0, 'silk': 1, 'grain': 2}, 'B': {'grain': 0, 'chip': 1, 'cloth': 2}}"
+          "detail": "复算玩家终态={'A': {'cloth': 0, 'silk': 1, 'grain': 2}, 'B': {'grain': 0, 'chip': 1, 'cloth': 2}} 实测={'A': {'cloth': 0, 'silk': 1, 'grain': 2}, 'B': {'grain': 0, 'chip': 1, 'cloth': 2}}"
+        },
+        {
+          "check": "runtime_escrow_accounts_zero",
+          "pass": true,
+          "detail": "运行时非玩家账户终态={}"
         },
         {
           "check": "record_replay_no_negative",
@@ -164,7 +169,12 @@
         {
           "check": "final_balances_match",
           "pass": true,
-          "detail": "复算终态={'A': {'cloth': 2, 'silk': 1}, 'B': {'grain': 2, 'chip': 1}} 实测={'A': {'cloth': 2, 'silk': 1}, 'B': {'grain': 2, 'chip': 1}}"
+          "detail": "复算玩家终态={'A': {'cloth': 2, 'silk': 1}, 'B': {'grain': 2, 'chip': 1}} 实测={'A': {'cloth': 2, 'silk': 1}, 'B': {'grain': 2, 'chip': 1}}"
+        },
+        {
+          "check": "runtime_escrow_accounts_zero",
+          "pass": true,
+          "detail": "运行时非玩家账户终态={}"
         },
         {
           "check": "record_replay_no_negative",
@@ -249,6 +259,137 @@
     },
     "ok": true
   },
+  "two_player_extension_renedge": {
+    "scenario_key": "two_player_extension_renedge",
+    "independent_recompute": {
+      "ok": true,
+      "mismatches": [],
+      "checks": [
+        {
+          "check": "delivery_line_count",
+          "pass": true,
+          "detail": "实测 2 条，复算 2 条"
+        },
+        {
+          "check": "delivery_lines_match",
+          "pass": true,
+          "detail": "期望=['S1|TE1|TE1-L1|cloth|2|A->B|2026-12-04T09:40:00+08:00', 'S1|TE1|TE1-L2|grain|2|B->A|2026-12-04T09:40:00+08:00'] 实测=['S1|TE1|TE1-L1|cloth|2|A->B|2026-12-04T09:40:00+08:00', 'S1|TE1|TE1-L2|grain|2|B->A|2026-12-04T09:40:00+08:00']"
+        },
+        {
+          "check": "record_owner_is_deliverer",
+          "pass": true,
+          "detail": "所属玩家标注错误：无"
+        },
+        {
+          "check": "record_public_time_is_settlement_time",
+          "pass": true,
+          "detail": "公开时点错误：无"
+        },
+        {
+          "check": "termination_affected_settlement",
+          "pass": true,
+          "detail": "解约影响结算 实测=['S3'] 复算=['S3']"
+        },
+        {
+          "check": "termination_zero_transfer:REC-0014",
+          "pass": true,
+          "detail": "解约记录 REC-0014 转移量=0"
+        },
+        {
+          "check": "final_balances_match",
+          "pass": true,
+          "detail": "复算玩家终态={'A': {'cloth': 0, 'silk': 1, 'grain': 2}, 'B': {'grain': 0, 'chip': 1, 'cloth': 2}} 实测={'A': {'cloth': 0, 'silk': 1, 'grain': 2}, 'B': {'grain': 0, 'chip': 1, 'cloth': 2}}"
+        },
+        {
+          "check": "runtime_escrow_accounts_zero",
+          "pass": true,
+          "detail": "运行时非玩家账户终态={}"
+        },
+        {
+          "check": "record_replay_no_negative",
+          "pass": true,
+          "detail": "重放错误=[]"
+        },
+        {
+          "check": "record_replay_balance_match",
+          "pass": true,
+          "detail": "差异=[]"
+        },
+        {
+          "check": "asset_conservation",
+          "pass": true,
+          "detail": "{\"chip\": {\"before\": 1, \"after\": 1, \"conserved\": true}, \"cloth\": {\"before\": 2, \"after\": 2, \"conserved\": true}, \"grain\": {\"before\": 2, \"after\": 2, \"conserved\": true}, \"silk\": {\"before\": 1, \"after\": 1, \"conserved\": true}}"
+        }
+      ],
+      "independent_expectation": {
+        "terminated_at": "S3",
+        "notice_targets": [
+          [
+            "B",
+            "2026-12-04T13:55:00+08:00",
+            "S3"
+          ]
+        ],
+        "settlements": [
+          {
+            "id": "S1",
+            "status": "executed",
+            "delivery_count": 2,
+            "termination_by": null
+          },
+          {
+            "id": "S3",
+            "status": "termination_settlement",
+            "delivery_count": 0,
+            "termination_by": "B"
+          }
+        ],
+        "final_balances": {
+          "A": {
+            "cloth": 0,
+            "silk": 1,
+            "grain": 2
+          },
+          "B": {
+            "grain": 0,
+            "chip": 1,
+            "cloth": 2
+          }
+        }
+      },
+      "record_audit": {
+        "replay_ok": true,
+        "replay_errors": [],
+        "non_negative": true,
+        "balance_match_measured": true,
+        "balance_diff": [],
+        "conservation": {
+          "chip": {
+            "before": 1,
+            "after": 1,
+            "conserved": true
+          },
+          "cloth": {
+            "before": 2,
+            "after": 2,
+            "conserved": true
+          },
+          "grain": {
+            "before": 2,
+            "after": 2,
+            "conserved": true
+          },
+          "silk": {
+            "before": 1,
+            "after": 1,
+            "conserved": true
+          }
+        },
+        "all_conserved": true
+      }
+    },
+    "ok": true
+  },
   "ring_simultaneous": {
     "scenario_key": "ring_simultaneous",
     "record_audit": {
@@ -284,6 +425,8 @@
     "ring_inventory": [
       {
         "ring_run_id": "RR-01",
+        "mode": "simultaneous",
+        "status": "settled_simultaneous",
         "inventory_passed": true,
         "negative_steps": 0
       }
@@ -395,6 +538,8 @@
     "ring_inventory": [
       {
         "ring_run_id": "RR-01",
+        "mode": "simultaneous",
+        "status": "rejected_shortage",
         "inventory_passed": false,
         "negative_steps": 0
       }

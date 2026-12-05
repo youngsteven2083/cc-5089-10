@@ -132,6 +132,76 @@ def net_cyclic_flows(legs: list[dict]) -> dict:
     return report
 
 
+def net_position_legs(legs: list[dict]) -> tuple[list[dict], dict]:
+    """把全部毛腿按资产聚合为净头寸，再用确定性贪心配对生成净额交割腿。
+
+    循环中同一资产的往返流（如筹码 A→B→C→A 各 2）净头寸全为 0，
+    不产生任何净额腿；有真实净差额的资产（粮食/布匹/丝绸）各生成
+    一条净腿。返回 ``(net_legs, summary)``，顺序在 Python/JS 间一致。
+    """
+    by_asset: dict[str, list[dict]] = defaultdict(list)
+    for leg in legs:
+        by_asset[leg["asset"]].append(leg)
+
+    net_legs: list[dict] = []
+    summary: dict[str, dict] = {}
+    for asset in sorted(by_asset):
+        asset_legs = by_asset[asset]
+        pos: dict[str, int] = defaultdict(int)
+        for leg in asset_legs:
+            pos[leg["from"]] -= int(leg["qty"])
+            pos[leg["to"]] += int(leg["qty"])
+        payer_q = {p: -v for p, v in pos.items() if v < 0}
+        receiver_q = {p: v for p, v in pos.items() if v > 0}
+        porder = sorted(payer_q)
+        rorder = sorted(receiver_q)
+
+        def attribute(payer: str) -> dict:
+            cands = [l for l in asset_legs if l["from"] == payer and l["asset"] == asset]
+            cands.sort(key=lambda l: (-int(l["qty"]), str(l.get("id") or "")))
+            return cands[0] if cands else {}
+
+        asset_net_count = 0
+        while porder and rorder:
+            payer = porder[0]
+            receiver = rorder[0]
+            qty = min(payer_q[payer], receiver_q[receiver])
+            src = attribute(payer)
+            gross_contracts = sorted({
+                str(l.get("contract_id")) for l in asset_legs
+                if l["from"] == payer and l["asset"] == asset
+            })
+            net_legs.append({
+                "from": payer,
+                "to": receiver,
+                "asset": asset,
+                "qty": int(qty),
+                "contract_id": src.get("contract_id"),
+                "leg_id": src.get("id"),
+                "net_settlement": True,
+                "gross_contract_ids": gross_contracts,
+            })
+            asset_net_count += 1
+            payer_q[payer] -= qty
+            receiver_q[receiver] -= qty
+            if payer_q[payer] == 0:
+                porder.pop(0)
+            if receiver_q[receiver] == 0:
+                rorder.pop(0)
+
+        gross_qty = sum(int(l["qty"]) for l in asset_legs)
+        summary[asset] = {
+            "net_positions": {p: int(pos[p]) for p in sorted(pos)},
+            "gross_leg_count": len(asset_legs),
+            "gross_qty": gross_qty,
+            "net_leg_count": asset_net_count,
+            "net_qty": sum(int(l["qty"]) for l in net_legs if l["asset"] == asset),
+            "offset_qty": gross_qty - sum(int(l["qty"]) for l in net_legs if l["asset"] == asset),
+        }
+    net_legs.sort(key=lambda l: (l["asset"], l["from"], l["to"]))
+    return net_legs, summary
+
+
 def verify_minimal_ring_inventory(ledger: Ledger, ring: dict) -> dict:
     """用最小环核对无负库存：整批净头寸校验 + 环净额抵消 + 残余腿严格回放。"""
     legs = ring_legs(ring)

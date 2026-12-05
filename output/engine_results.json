@@ -3,6 +3,18 @@
     "key": "two_player_after",
     "title": "双人局·相邻期限条约与提前解约（截止后送达）",
     "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
+    "policy_id": "legacy",
+    "policy": {
+      "id": "legacy",
+      "label": "旧版流程（既有七局面原始语义）",
+      "confirmation": "sign_gate_once",
+      "clearing": "scripted",
+      "termination": "adjacent_settlement",
+      "staging": false,
+      "credentials": false,
+      "disclosure": "at_settlement",
+      "effective_point_rule": "affected_settlement.settle_time"
+    },
     "balances": {
       "A": {
         "cloth": 0,
@@ -214,14 +226,14 @@
         "owner_player": "A",
         "owner_name": "甲方·林砚",
         "public_time": "2026-12-04T10:10:00+08:00",
-        "title": "提前解约生效于 S2：《午约·丝绸换筹码（相邻生效期限 P2）》待履行交换条件取消，不发生交割",
+        "title": "提前解约生效于 S2（10:10）：《午约·丝绸换筹码（相邻生效期限 P2）》待履行交换条件取消，不发生交割",
         "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
         "treaty_id": "T2",
         "settlement_id": "S2",
         "affected_settlement": "S2",
         "notice_id": "NTC-001",
         "transferred_qty": 0,
-        "record_digest": "sha256:09853f74d48408632ab2565620647ad5661255de9475eca1ae20abac6d2bb8b8"
+        "record_digest": "sha256:76b56930460268f8f12c007bc76ed5041a958f5a8b9d29307b444bceeee35f79"
       }
     ],
     "breaches": [],
@@ -232,7 +244,8 @@
         "by": "A",
         "time": "2026-12-04T09:35:00+08:00",
         "resolved_settlement": "S2",
-        "rule": "first_settlement_with_cutoff_at_or_after_notice"
+        "rule": "first_settlement_with_cutoff_at_or_after_notice",
+        "reason": null
       }
     ],
     "settlements": [
@@ -334,7 +347,8 @@
         ],
         "reclaims": [],
         "breach_ids": [],
-        "terminated": false
+        "terminated": false,
+        "early_exit_at": null
       },
       {
         "settlement_id": "S2",
@@ -344,7 +358,8 @@
         "delivered": [],
         "reclaims": [],
         "breach_ids": [],
-        "terminated": true
+        "terminated": true,
+        "early_exit_at": null
       }
     ],
     "reclaims": [],
@@ -354,6 +369,7 @@
           "A": "2026-12-04T09:05:00+08:00",
           "B": "2026-12-04T09:06:00+08:00"
         },
+        "consents": {},
         "committed": true,
         "committed_at": "2026-12-04T09:06:00+08:00",
         "status": "executed"
@@ -363,18 +379,32 @@
           "A": "2026-12-04T09:07:00+08:00",
           "B": "2026-12-04T09:08:00+08:00"
         },
+        "consents": {},
         "committed": true,
         "committed_at": "2026-12-04T09:08:00+08:00",
         "status": "terminated"
       }
     },
     "session_terminated_at": "S2",
-    "seq": 12
+    "seq": 12,
+    "credentials": []
   },
   "two_player_before": {
     "key": "two_player_before",
     "title": "双人局·相邻期限条约与提前解约（截止前送达）",
     "input_hash": "sha256:e925006ac8629371f0f6e2f8a6b7de4350661e9c9d95a7adfb7f504ea051aa93",
+    "policy_id": "legacy",
+    "policy": {
+      "id": "legacy",
+      "label": "旧版流程（既有七局面原始语义）",
+      "confirmation": "sign_gate_once",
+      "clearing": "scripted",
+      "termination": "adjacent_settlement",
+      "staging": false,
+      "credentials": false,
+      "disclosure": "at_settlement",
+      "effective_point_rule": "affected_settlement.settle_time"
+    },
     "balances": {
       "A": {
         "cloth": 2,
@@ -528,7 +558,7 @@
         "owner_player": "A",
         "owner_name": "甲方·林砚",
         "public_time": "2026-12-04T09:40:00+08:00",
-        "title": "提前解约生效于 S1：《晨约·布匹换粮食（生效期限 P1）》待履行交换条件取消，不发生交割",
+        "title": "提前解约生效于 S1（09:40）：《晨约·布匹换粮食（生效期限 P1）》待履行交换条件取消，不发生交割",
         "input_hash": "sha256:e925006ac8629371f0f6e2f8a6b7de4350661e9c9d95a7adfb7f504ea051aa93",
         "treaty_id": "T1",
         "settlement_id": "S1",
@@ -536,7 +566,7 @@
         "notice_id": "NTC-001",
         "clause_id": "EC-2P-01",
         "transferred_qty": 0,
-        "record_digest": "sha256:96fb3a965ea18b8c183bef04d87800e3d295b5645fc322e86a42026ab03e6810"
+        "record_digest": "sha256:6f9690c2e151fdbd8702bf94a368d92f5f43fba2561d9f3b496f0635e7030a80"
       },
       {
         "id": "REC-0010",
@@ -575,7 +605,8 @@
         "by": "A",
         "time": "2026-12-04T09:20:00+08:00",
         "resolved_settlement": "S1",
-        "rule": "first_settlement_with_cutoff_at_or_after_notice"
+        "rule": "first_settlement_with_cutoff_at_or_after_notice",
+        "reason": null
       }
     ],
     "settlements": [
@@ -615,7 +646,8 @@
         "delivered": [],
         "reclaims": [],
         "breach_ids": [],
-        "terminated": true
+        "terminated": true,
+        "early_exit_at": null
       },
       {
         "settlement_id": "S2",
@@ -625,7 +657,8 @@
         "delivered": [],
         "reclaims": [],
         "breach_ids": [],
-        "terminated": false
+        "terminated": false,
+        "early_exit_at": null
       }
     ],
     "reclaims": [],
@@ -635,6 +668,7 @@
           "A": "2026-12-04T09:05:00+08:00",
           "B": "2026-12-04T09:06:00+08:00"
         },
+        "consents": {},
         "committed": true,
         "committed_at": "2026-12-04T09:06:00+08:00",
         "status": "terminated"
@@ -644,18 +678,631 @@
           "A": "2026-12-04T09:07:00+08:00",
           "B": "2026-12-04T09:08:00+08:00"
         },
+        "consents": {},
         "committed": true,
         "committed_at": "2026-12-04T09:08:00+08:00",
         "status": "skipped_session_terminated"
       }
     },
     "session_terminated_at": "S1",
-    "seq": 11
+    "seq": 11,
+    "credentials": []
+  },
+  "two_player_extension_renedge": {
+    "key": "two_player_extension_renedge",
+    "title": "双人局·延长同意与一方反悔（P1/P2 生效点验收固定局）",
+    "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+    "policy_id": "confirm_net_adjacent",
+    "policy": {
+      "id": "confirm_net_adjacent",
+      "label": "P1 一次确认再结算 · 相邻期限裁决",
+      "confirmation": "confirm_once_then_settle",
+      "clearing": "simultaneous_net",
+      "termination": "adjacent_settlement",
+      "staging": false,
+      "credentials": true,
+      "disclosure": "notice_record_then_credentials_at_settlement",
+      "effective_point_rule": "affected_settlement.settle_time"
+    },
+    "balances": {
+      "A": {
+        "cloth": 0,
+        "silk": 1,
+        "grain": 2
+      },
+      "B": {
+        "grain": 0,
+        "chip": 1,
+        "cloth": 2
+      }
+    },
+    "records": [
+      {
+        "id": "REC-0001",
+        "seq": 1,
+        "kind": "sign",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T09:05:00+08:00",
+        "title": "甲方·林砚 签署《原约·晨市布匹换粮食（期限 P1）》交换条件",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "treaty_id": "TE1",
+        "signature_player": "A",
+        "record_digest": "sha256:42762ef2ebbe68fb7ead684a5986bc248bb07388bdc6014d7b61e31bc64e974d"
+      },
+      {
+        "id": "REC-0002",
+        "seq": 2,
+        "kind": "sign",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T09:06:00+08:00",
+        "title": "乙方·周珩 签署《原约·晨市布匹换粮食（期限 P1）》交换条件",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "treaty_id": "TE1",
+        "signature_player": "B",
+        "record_digest": "sha256:f7727fdfa1b4583b15718ff2eb7291ea87a94f81f91c58a46af332c42527c765"
+      },
+      {
+        "id": "REC-0003",
+        "seq": 3,
+        "kind": "commit",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T09:06:00+08:00",
+        "title": "《原约·晨市布匹换粮食（期限 P1）》获双方共同承诺，合同成立并进入可履行状态",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "treaty_id": "TE1",
+        "signers": [
+          {
+            "player": "A",
+            "time": "2026-12-04T09:05:00+08:00"
+          },
+          {
+            "player": "B",
+            "time": "2026-12-04T09:06:00+08:00"
+          }
+        ],
+        "record_digest": "sha256:41f60ab0de5966541fbe1f96f05f7ecfe61682ca27e925e588353b18096ba0ac"
+      },
+      {
+        "id": "REC-0004",
+        "seq": 4,
+        "kind": "settlement",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T09:40:00+08:00",
+        "title": "结算 S1 开始：按已共同承诺的交换条件履行",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "settlement_id": "S1",
+        "status": "settling",
+        "record_digest": "sha256:4b2a2845bbfc4c096686ab40bc108b70175484a62f6d34f5b5d5bb0c7dd77f3f"
+      },
+      {
+        "id": "REC-0005",
+        "seq": 5,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T09:40:00+08:00",
+        "title": "甲方·林砚 交付 布匹×2 给 乙方·周珩",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "treaty_id": "TE1",
+        "settlement_id": "S1",
+        "leg_id": "TE1-L1",
+        "asset": "cloth",
+        "asset_name": "布匹",
+        "qty": 2,
+        "from_player": "A",
+        "to_player": "B",
+        "status": "delivered",
+        "record_digest": "sha256:5696c679932d8834686bd700a06d98ad7068e0fcaf06e86d3012886f64355bf5"
+      },
+      {
+        "id": "REC-0006",
+        "seq": 6,
+        "kind": "delivery",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T09:40:00+08:00",
+        "title": "乙方·周珩 交付 粮食×2 给 甲方·林砚",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "treaty_id": "TE1",
+        "settlement_id": "S1",
+        "leg_id": "TE1-L2",
+        "asset": "grain",
+        "asset_name": "粮食",
+        "qty": 2,
+        "from_player": "B",
+        "to_player": "A",
+        "status": "delivered",
+        "record_digest": "sha256:2f1c44d3009dd617eb5f401a535a76eaf7761e7e0f4d33b90db4bc1333a2b66f"
+      },
+      {
+        "id": "REC-0007",
+        "seq": 7,
+        "kind": "extension_consent",
+        "round": 1,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T13:40:00+08:00",
+        "title": "甲方·林砚 同意延长《延长约·午后丝绸换筹码（延长期限 P3）》（延长确认）",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "treaty_id": "TE2",
+        "consent_player": "A",
+        "extension_of": "TE1",
+        "policy_id": "confirm_net_adjacent",
+        "record_digest": "sha256:44426fb9a96e37d8174ae7caf6e6347efeca625a0239a95c814c7fb796331768"
+      },
+      {
+        "id": "REC-0008",
+        "seq": 8,
+        "kind": "extension_consent",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T13:45:00+08:00",
+        "title": "乙方·周珩 同意延长《延长约·午后丝绸换筹码（延长期限 P3）》（延长确认）",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "treaty_id": "TE2",
+        "consent_player": "B",
+        "extension_of": "TE1",
+        "policy_id": "confirm_net_adjacent",
+        "record_digest": "sha256:5531a30fa5adaddbfb706f09c636e4ee769e2cade1e82bb78112025eada4b6af"
+      },
+      {
+        "id": "REC-0009",
+        "seq": 9,
+        "kind": "commit",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T13:45:00+08:00",
+        "title": "《延长约·午后丝绸换筹码（延长期限 P3）》延长获双方同意，延长条约成立",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "treaty_id": "TE2",
+        "phase": "extension",
+        "extension_of": "TE1",
+        "signers": [
+          {
+            "player": "A",
+            "time": "2026-12-04T13:40:00+08:00",
+            "kind": "extension_consent"
+          },
+          {
+            "player": "B",
+            "time": "2026-12-04T13:45:00+08:00",
+            "kind": "extension_consent"
+          }
+        ],
+        "record_digest": "sha256:6756adec76d0192b0bb45b18a510972dab4448838c8dc153a7c4dee83425b825"
+      },
+      {
+        "id": "REC-0010",
+        "seq": 10,
+        "kind": "stage_deferred",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T13:50:00+08:00",
+        "title": "政策 confirm_net_adjacent（P1 一次确认再结算 · 相邻期限裁决）：不设阶段托管，《延长约·午后丝绸换筹码（延长期限 P3）》交换条件在结算生效前保留在各方手中",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "treaty_id": "TE2",
+        "policy_id": "confirm_net_adjacent",
+        "applied": false,
+        "record_digest": "sha256:97ba71dfc16288950b8aab503394e4e0b8cc29342c5c16ad1a799550fd67f22b"
+      },
+      {
+        "id": "REC-0011",
+        "seq": 11,
+        "kind": "stage_deferred",
+        "round": 1,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T13:51:00+08:00",
+        "title": "政策 confirm_net_adjacent（P1 一次确认再结算 · 相邻期限裁决）：不设阶段托管，《延长约·午后丝绸换筹码（延长期限 P3）》交换条件在结算生效前保留在各方手中",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "treaty_id": "TE2",
+        "policy_id": "confirm_net_adjacent",
+        "applied": false,
+        "record_digest": "sha256:3f5a935bb8871dd7f2e4fcdc1081a64d86e496806a161fbbc8192b7f8fb3d1ca"
+      },
+      {
+        "id": "REC-0012",
+        "seq": 12,
+        "kind": "termination_notice",
+        "round": 1,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T13:55:00+08:00",
+        "title": "乙方·周珩 就《延长约·午后丝绸换筹码（延长期限 P3）》送达提前解约通知（理由：extension_renedge）",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "treaty_id": "TE2",
+        "notice_id": "NTC-001",
+        "resolved_settlement": "S3",
+        "clause_id": "EC-EXT-02",
+        "reason": "extension_renedge",
+        "resolution": "按条款 EC-EXT-02：该通知影响结算 S3",
+        "record_digest": "sha256:b4be027e0c49744a48728e671ad4c2f43ead374a7074b1ad2b1f09adb1dff755"
+      },
+      {
+        "id": "REC-0013",
+        "seq": 13,
+        "kind": "settlement",
+        "round": 3,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T14:10:00+08:00",
+        "title": "结算 S3 按提前解约条款处理：解约在本次结算生效",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "settlement_id": "S3",
+        "status": "termination_settlement",
+        "notice_id": "NTC-001",
+        "record_digest": "sha256:d5986167ef9055d5fab51b4d82c053d9fc6a65aae3b9b8a528670f0fb580fac0"
+      },
+      {
+        "id": "REC-0014",
+        "seq": 14,
+        "kind": "termination",
+        "round": 3,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T14:10:00+08:00",
+        "title": "提前解约生效于 S3（14:10）：《延长约·午后丝绸换筹码（延长期限 P3）》待履行交换条件取消，不发生交割",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "treaty_id": "TE2",
+        "settlement_id": "S3",
+        "affected_settlement": "S3",
+        "notice_id": "NTC-001",
+        "clause_id": "EC-EXT-02",
+        "transferred_qty": 0,
+        "effective_at": "2026-12-04T14:10:00+08:00",
+        "effective_basis": "adjacent_settlement_cutoff_rule",
+        "procedure": "confirm_net_adjacent",
+        "policy_id": "confirm_net_adjacent",
+        "record_digest": "sha256:b56cceaebd1b5ef647745e35f9a1e17b7c2fa6516e2daa75eb63678bb0036e7c"
+      },
+      {
+        "id": "REC-0015",
+        "seq": 15,
+        "kind": "exit_credential",
+        "round": 3,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T14:10:00+08:00",
+        "title": "解约凭据 XCR-001-PUB（双方可见）：乙方·周珩 就《延长约·午后丝绸换筹码（延长期限 P3）》退场，适用规程 confirm_net_adjacent，生效时点 14:10",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "credential_id": "XCR-001-PUB",
+        "visibility": "public",
+        "visible_to": [
+          "A",
+          "B"
+        ],
+        "credential_scope": "joint_exit_certificate",
+        "treaty_id": "TE2",
+        "notice_id": "NTC-001",
+        "exiter": "B",
+        "effective_at": "2026-12-04T14:10:00+08:00",
+        "effective_basis": "confirm_net_adjacent",
+        "resolved_settlement": "S3",
+        "procedure": "confirm_net_adjacent",
+        "refund_lines": [],
+        "policy_id": "confirm_net_adjacent",
+        "record_digest": "sha256:c739b70ff0c4d4d47587bb69391651228def79e92f21fd77929a010affa58621"
+      },
+      {
+        "id": "REC-0016",
+        "seq": 16,
+        "kind": "exit_credential",
+        "round": 3,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T14:10:00+08:00",
+        "title": "解约凭据 XCR-002-PRV-A（仅 甲方·林砚 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 无（本规程在结算时点生效，生效前无缴存）；规程 confirm_net_adjacent，生效 14:10",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "credential_id": "XCR-002-PRV-A",
+        "visibility": "private",
+        "visible_to": [
+          "A"
+        ],
+        "credential_scope": "party_receipt",
+        "treaty_id": "TE2",
+        "notice_id": "NTC-001",
+        "exiter": "B",
+        "effective_at": "2026-12-04T14:10:00+08:00",
+        "effective_basis": "confirm_net_adjacent",
+        "resolved_settlement": "S3",
+        "procedure": "confirm_net_adjacent",
+        "own_refund_lines": [],
+        "policy_id": "confirm_net_adjacent",
+        "record_digest": "sha256:8889899eb68a355afde52daf7de552426768b36352e927c8cb08ef755a87a47a"
+      },
+      {
+        "id": "REC-0017",
+        "seq": 17,
+        "kind": "exit_credential",
+        "round": 3,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T14:10:00+08:00",
+        "title": "解约凭据 XCR-003-PRV-B（仅 乙方·周珩 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 无（本规程在结算时点生效，生效前无缴存）；规程 confirm_net_adjacent，生效 14:10",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "credential_id": "XCR-003-PRV-B",
+        "visibility": "private",
+        "visible_to": [
+          "B"
+        ],
+        "credential_scope": "party_receipt",
+        "treaty_id": "TE2",
+        "notice_id": "NTC-001",
+        "exiter": "B",
+        "effective_at": "2026-12-04T14:10:00+08:00",
+        "effective_basis": "confirm_net_adjacent",
+        "resolved_settlement": "S3",
+        "procedure": "confirm_net_adjacent",
+        "own_refund_lines": [],
+        "policy_id": "confirm_net_adjacent",
+        "record_digest": "sha256:a46ba3c94956992cddb35ef12d56379fd64b00030d457d21c90247905e48375a"
+      }
+    ],
+    "breaches": [],
+    "notices": [
+      {
+        "id": "NTC-001",
+        "treaty_id": "TE2",
+        "by": "B",
+        "time": "2026-12-04T13:55:00+08:00",
+        "resolved_settlement": "S3",
+        "rule": "first_settlement_with_cutoff_at_or_after_notice",
+        "reason": "extension_renedge"
+      }
+    ],
+    "settlements": [
+      {
+        "id": "S1",
+        "period": "P1",
+        "cutoff_time": "2026-12-04T09:30:00+08:00",
+        "settle_time": "2026-12-04T09:40:00+08:00",
+        "status": "executed",
+        "treaty_ids": [
+          "TE1"
+        ],
+        "delivered": [
+          {
+            "record_id": "REC-0005",
+            "settlement_id": "S1",
+            "treaty_id": "TE1",
+            "leg_id": "TE1-L1",
+            "asset": "cloth",
+            "asset_name": "布匹",
+            "qty": 2,
+            "from_player": "A",
+            "from_player_name": "甲方·林砚",
+            "to_player": "B",
+            "to_player_name": "乙方·周珩",
+            "owner_player": "A",
+            "public_time": "2026-12-04T09:40:00+08:00"
+          },
+          {
+            "record_id": "REC-0006",
+            "settlement_id": "S1",
+            "treaty_id": "TE1",
+            "leg_id": "TE1-L2",
+            "asset": "grain",
+            "asset_name": "粮食",
+            "qty": 2,
+            "from_player": "B",
+            "from_player_name": "乙方·周珩",
+            "to_player": "A",
+            "to_player_name": "甲方·林砚",
+            "owner_player": "B",
+            "public_time": "2026-12-04T09:40:00+08:00"
+          }
+        ],
+        "reclaims": [],
+        "breach_ids": []
+      },
+      {
+        "id": "S3",
+        "period": "P3",
+        "cutoff_time": "2026-12-04T14:00:00+08:00",
+        "settle_time": "2026-12-04T14:10:00+08:00",
+        "status": "termination_settlement",
+        "treaty_ids": [
+          "TE2"
+        ],
+        "delivered": [],
+        "reclaims": [],
+        "breach_ids": []
+      }
+    ],
+    "reports": [
+      {
+        "settlement_id": "S1",
+        "period": "P1",
+        "status": "executed",
+        "settle_time": "2026-12-04T09:40:00+08:00",
+        "delivered": [
+          {
+            "record_id": "REC-0005",
+            "settlement_id": "S1",
+            "treaty_id": "TE1",
+            "leg_id": "TE1-L1",
+            "asset": "cloth",
+            "asset_name": "布匹",
+            "qty": 2,
+            "from_player": "A",
+            "from_player_name": "甲方·林砚",
+            "to_player": "B",
+            "to_player_name": "乙方·周珩",
+            "owner_player": "A",
+            "public_time": "2026-12-04T09:40:00+08:00"
+          },
+          {
+            "record_id": "REC-0006",
+            "settlement_id": "S1",
+            "treaty_id": "TE1",
+            "leg_id": "TE1-L2",
+            "asset": "grain",
+            "asset_name": "粮食",
+            "qty": 2,
+            "from_player": "B",
+            "from_player_name": "乙方·周珩",
+            "to_player": "A",
+            "to_player_name": "甲方·林砚",
+            "owner_player": "B",
+            "public_time": "2026-12-04T09:40:00+08:00"
+          }
+        ],
+        "reclaims": [],
+        "breach_ids": [],
+        "terminated": false,
+        "early_exit_at": null
+      },
+      {
+        "settlement_id": "S3",
+        "period": "P3",
+        "status": "termination_settlement",
+        "settle_time": "2026-12-04T14:10:00+08:00",
+        "delivered": [],
+        "reclaims": [],
+        "breach_ids": [],
+        "terminated": true,
+        "early_exit_at": null
+      }
+    ],
+    "reclaims": [],
+    "treaty_state": {
+      "TE1": {
+        "signatures": {
+          "A": "2026-12-04T09:05:00+08:00",
+          "B": "2026-12-04T09:06:00+08:00"
+        },
+        "consents": {},
+        "committed": true,
+        "committed_at": "2026-12-04T09:06:00+08:00",
+        "status": "executed"
+      },
+      "TE2": {
+        "signatures": {},
+        "consents": {
+          "A": "2026-12-04T13:40:00+08:00",
+          "B": "2026-12-04T13:45:00+08:00"
+        },
+        "committed": true,
+        "committed_at": "2026-12-04T13:45:00+08:00",
+        "status": "terminated"
+      }
+    },
+    "session_terminated_at": "S3",
+    "seq": 17,
+    "credentials": [
+      {
+        "id": "REC-0015",
+        "seq": 15,
+        "kind": "exit_credential",
+        "round": 3,
+        "owner_player": "SYSTEM",
+        "owner_name": "系统",
+        "public_time": "2026-12-04T14:10:00+08:00",
+        "title": "解约凭据 XCR-001-PUB（双方可见）：乙方·周珩 就《延长约·午后丝绸换筹码（延长期限 P3）》退场，适用规程 confirm_net_adjacent，生效时点 14:10",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "credential_id": "XCR-001-PUB",
+        "visibility": "public",
+        "visible_to": [
+          "A",
+          "B"
+        ],
+        "credential_scope": "joint_exit_certificate",
+        "treaty_id": "TE2",
+        "notice_id": "NTC-001",
+        "exiter": "B",
+        "effective_at": "2026-12-04T14:10:00+08:00",
+        "effective_basis": "confirm_net_adjacent",
+        "resolved_settlement": "S3",
+        "procedure": "confirm_net_adjacent",
+        "refund_lines": [],
+        "policy_id": "confirm_net_adjacent",
+        "record_digest": "sha256:c739b70ff0c4d4d47587bb69391651228def79e92f21fd77929a010affa58621"
+      },
+      {
+        "id": "REC-0016",
+        "seq": 16,
+        "kind": "exit_credential",
+        "round": 3,
+        "owner_player": "A",
+        "owner_name": "甲方·林砚",
+        "public_time": "2026-12-04T14:10:00+08:00",
+        "title": "解约凭据 XCR-002-PRV-A（仅 甲方·林砚 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 无（本规程在结算时点生效，生效前无缴存）；规程 confirm_net_adjacent，生效 14:10",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "credential_id": "XCR-002-PRV-A",
+        "visibility": "private",
+        "visible_to": [
+          "A"
+        ],
+        "credential_scope": "party_receipt",
+        "treaty_id": "TE2",
+        "notice_id": "NTC-001",
+        "exiter": "B",
+        "effective_at": "2026-12-04T14:10:00+08:00",
+        "effective_basis": "confirm_net_adjacent",
+        "resolved_settlement": "S3",
+        "procedure": "confirm_net_adjacent",
+        "own_refund_lines": [],
+        "policy_id": "confirm_net_adjacent",
+        "record_digest": "sha256:8889899eb68a355afde52daf7de552426768b36352e927c8cb08ef755a87a47a"
+      },
+      {
+        "id": "REC-0017",
+        "seq": 17,
+        "kind": "exit_credential",
+        "round": 3,
+        "owner_player": "B",
+        "owner_name": "乙方·周珩",
+        "public_time": "2026-12-04T14:10:00+08:00",
+        "title": "解约凭据 XCR-003-PRV-B（仅 乙方·周珩 可见）：《延长约·午后丝绸换筹码（延长期限 P3）》退场私有回执；本人实际退回 无（本规程在结算时点生效，生效前无缴存）；规程 confirm_net_adjacent，生效 14:10",
+        "input_hash": "sha256:16295cd59b7b632de95b555d5a28b0f1f844b3b60e14a03999b5e27fcc5524eb",
+        "credential_id": "XCR-003-PRV-B",
+        "visibility": "private",
+        "visible_to": [
+          "B"
+        ],
+        "credential_scope": "party_receipt",
+        "treaty_id": "TE2",
+        "notice_id": "NTC-001",
+        "exiter": "B",
+        "effective_at": "2026-12-04T14:10:00+08:00",
+        "effective_basis": "confirm_net_adjacent",
+        "resolved_settlement": "S3",
+        "procedure": "confirm_net_adjacent",
+        "own_refund_lines": [],
+        "policy_id": "confirm_net_adjacent",
+        "record_digest": "sha256:a46ba3c94956992cddb35ef12d56379fd64b00030d457d21c90247905e48375a"
+      }
+    ]
   },
   "ring_simultaneous": {
     "key": "ring_simultaneous",
     "title": "最小三环·多方同时清算（无负库存核对）",
     "input_hash": "sha256:93a5ad1817bcba7b74bd090b2b4b7b8249e9856608f67a7ef3e1dbfec8222fb8",
+    "policy_id": "legacy",
+    "policy": {
+      "id": "legacy",
+      "label": "旧版流程（既有七局面原始语义）",
+      "confirmation": "sign_gate_once",
+      "clearing": "scripted",
+      "termination": "adjacent_settlement",
+      "staging": false,
+      "credentials": false,
+      "disclosure": "at_settlement",
+      "effective_point_rule": "affected_settlement.settle_time"
+    },
     "balances": {
       "A": {
         "silk": 0,
@@ -1045,12 +1692,25 @@
     "reclaims": [],
     "treaty_state": {},
     "session_terminated_at": null,
-    "seq": 8
+    "seq": 8,
+    "credentials": []
   },
   "ring_split_collateral": {
     "key": "ring_split_collateral",
     "title": "最小三环·拆约返还与第三方抵押物撤回",
     "input_hash": "sha256:6733a123194fb50aaee25c5fc29da4fa8210afe614ee492faec415d1372a6f92",
+    "policy_id": "legacy",
+    "policy": {
+      "id": "legacy",
+      "label": "旧版流程（既有七局面原始语义）",
+      "confirmation": "sign_gate_once",
+      "clearing": "scripted",
+      "termination": "adjacent_settlement",
+      "staging": false,
+      "credentials": false,
+      "disclosure": "at_settlement",
+      "effective_point_rule": "affected_settlement.settle_time"
+    },
     "balances": {
       "A": {
         "silk": 0,
@@ -1453,12 +2113,25 @@
     ],
     "treaty_state": {},
     "session_terminated_at": null,
-    "seq": 11
+    "seq": 11,
+    "credentials": []
   },
   "ring_split_deadlock": {
     "key": "ring_split_deadlock",
     "title": "最小三环·拆约顺序循环死锁对照",
     "input_hash": "sha256:7a1e4f43969e92af37f6deae46e2261b4d0da5e0d7851b5723ad574775435862",
+    "policy_id": "legacy",
+    "policy": {
+      "id": "legacy",
+      "label": "旧版流程（既有七局面原始语义）",
+      "confirmation": "sign_gate_once",
+      "clearing": "scripted",
+      "termination": "adjacent_settlement",
+      "staging": false,
+      "credentials": false,
+      "disclosure": "at_settlement",
+      "effective_point_rule": "affected_settlement.settle_time"
+    },
     "balances": {
       "A": {
         "silk": 2
@@ -1585,12 +2258,25 @@
     "reclaims": [],
     "treaty_state": {},
     "session_terminated_at": null,
-    "seq": 3
+    "seq": 3,
+    "credentials": []
   },
   "ring_shortage_sim": {
     "key": "ring_shortage_sim",
     "title": "环形交易一方缺货·同时清算原子失败",
     "input_hash": "sha256:36be41f4d2ed1c37b8ca5ae3b508cd14965888c375d5bf75badb795f195b0b1f",
+    "policy_id": "legacy",
+    "policy": {
+      "id": "legacy",
+      "label": "旧版流程（既有七局面原始语义）",
+      "confirmation": "sign_gate_once",
+      "clearing": "scripted",
+      "termination": "adjacent_settlement",
+      "staging": false,
+      "credentials": false,
+      "disclosure": "at_settlement",
+      "effective_point_rule": "affected_settlement.settle_time"
+    },
     "balances": {
       "A": {
         "silk": 2
@@ -1825,12 +2511,25 @@
     "reclaims": [],
     "treaty_state": {},
     "session_terminated_at": null,
-    "seq": 4
+    "seq": 4,
+    "credentials": []
   },
   "ring_shortage_split": {
     "key": "ring_shortage_split",
     "title": "环形交易一方缺货·拆约返还与全额回滚",
     "input_hash": "sha256:4ffc2aad3d88fa970a396d24e505b3e25a4c93a28565266a91b51933a61810ea",
+    "policy_id": "legacy",
+    "policy": {
+      "id": "legacy",
+      "label": "旧版流程（既有七局面原始语义）",
+      "confirmation": "sign_gate_once",
+      "clearing": "scripted",
+      "termination": "adjacent_settlement",
+      "staging": false,
+      "credentials": false,
+      "disclosure": "at_settlement",
+      "effective_point_rule": "affected_settlement.settle_time"
+    },
     "balances": {
       "A": {
         "silk": 2,
@@ -2204,6 +2903,7 @@
     ],
     "treaty_state": {},
     "session_terminated_at": null,
-    "seq": 9
+    "seq": 9,
+    "credentials": []
   }
 }

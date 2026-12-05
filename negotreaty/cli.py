@@ -20,6 +20,8 @@ from .engine import run_spec, Session
 from .persistence import save_session, load_envelope, verify_binding, now_public_iso
 from .scenarios import build_canonical_specs, summarize_result
 from .verify import verify_result, verify_envelope
+from .policy import profile_ids
+from .policy_lab import build_policy_comparison
 from .webserver import serve
 
 CST = timezone(timedelta(hours=8))
@@ -78,22 +80,66 @@ def cmd_demo(out_dir: Path) -> int:
     }
     _write_json(out_dir / "restore_check.json", restore_check)
 
+    # —— 政策实验室：托管/净额环清算矩阵 + P1/P2 延长反悔生效点比较 —— #
+    policy_comparison = build_policy_comparison()
+    _write_json(out_dir / "policy_comparison.json", policy_comparison)
+
     # —— 需求核对清单（供人工/评测快速定位证据） —— #
-    checks = build_checklist(results, verifications, save_report, restore_check)
+    checks = build_checklist(results, verifications, save_report, restore_check,
+                             policy_comparison)
     _write_json(out_dir / "checklist.json", checks)
 
     print_summary(results, verifications, save_report, restore_check, checks, out_dir)
+    print_policy_lab(policy_comparison)
     all_ok = (
         all(v.get("ok") for v in verifications.values())
         and save_report["ok"]
         and restore_check["binding"]["ok"]
         and restore_check["independent_recompute_ok"]
         and records_identical
+        and policy_comparison["ok"]
     )
     return 0 if all_ok else 1
 
 
-def build_checklist(results, verifications, save_report, restore_check) -> list[dict]:
+def cmd_policy_lab(out_dir: Path) -> int:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    comparison = build_policy_comparison()
+    _write_json(out_dir / "policy_comparison.json", comparison)
+    print_policy_lab(comparison)
+    print(f"\n[政策实验室] 证据产物：{(out_dir / 'policy_comparison.json').resolve()}")
+    print(f"[政策实验室] 检查 {sum(1 for c in comparison['checks'] if c['pass'])}/"
+          f"{len(comparison['checks'])} 通过；默认规程 = "
+          f"{comparison['rule_choice']['default_profile']}")
+    return 0 if comparison["ok"] else 1
+
+
+def print_policy_lab(comparison: dict) -> None:
+    ext = comparison["extension"]
+    p1, p2 = ext["P1"], ext["P2"]
+    line = "-" * 72
+    print(line)
+    print("[政策实验室] 延长同意 vs 一方反悔（同一固定局 two_player_extension_renedge）")
+    print(f"  P1 {p1['profile_id']:28s} 生效点 {p1['effective_at'][11:16]} "
+          f"({p1['effective_basis']}) 记录 {p1['record_count']} 条 "
+          f"复算 {'PASS' if p1['independent_recompute_ok'] else 'FAIL'}")
+    print(f"  P2 {p2['profile_id']:28s} 生效点 {p2['effective_at'][11:16]} "
+          f"({p2['effective_basis']}) 记录 {p2['record_count']} 条 "
+          f"退回 {[(r['asset'], r['qty']) for r in p2['refunds']]} "
+          f"复算 {'PASS' if p2['independent_recompute_ok'] else 'FAIL'}")
+    for row in comparison["ring_matrix"]:
+        print(f"  环矩阵 {row['world']:24s} {row['mode']:12s} {row['status']:28s} "
+              f"交割={row['delivered_count']} 缴存={row['deposit_count']} "
+              f"退回={row['refund_count']} 零半份={'OK' if row['zero_half_ok'] else 'BAD'}")
+    choice = comparison["rule_choice"]
+    print(f"  实测规则选择：正常环 -> {choice['ring_cyclic_feasible']['choose']}；"
+          f"缺货环 -> {choice['ring_partial_default']['choose']}；"
+          f"延长反悔默认 -> {choice['default_profile']}")
+    print(line)
+
+
+def build_checklist(results, verifications, save_report, restore_check,
+                    policy_comparison: dict | None = None) -> list[dict]:
     def recs(key, kind=None):
         rs = results[key]["records"]
         return [r for r in rs if kind is None or r["kind"] == kind]
@@ -112,7 +158,7 @@ def build_checklist(results, verifications, save_report, restore_check) -> list[
     short_split_report = r_short_split["reports"][0]
     col_reclaims = r_col["reclaims"]
 
-    return [
+    checks = [
         {
             "requirement": "独立图形入口：web/index.html 虚拟桌面（也可 python3 -m negotreaty gui）",
             "evidence": "web/index.html, web/app.js, web/engine.js, negotreaty/webserver.py",
@@ -214,6 +260,77 @@ def build_checklist(results, verifications, save_report, restore_check) -> list[
             "pass": save_report["ok"],
         },
     ]
+    if policy_comparison is not None:
+        ext = policy_comparison["extension"]
+        p1, p2 = ext["P1"], ext["P2"]
+        checks.extend([
+            {
+                "requirement": "政策切换可执行：P1 一次确认再结算 / P2 阶段托管即时退回（Python API+CLI+HTTP+Web）",
+                "evidence": "negotreaty/policy.py；Session(spec, policy=...)；"
+                            "cli scenario --policy；webserver /api/policy-lab；web/app.js 政策实验室",
+                "pass": policy_comparison["ok"],
+            },
+            {
+                "requirement": "验收局：A 同意延长而 B 反悔，两种协议生效点不同（P1=S3 14:10，P2=通知 13:55）",
+                "evidence": f"P1 effective_at={p1['effective_at']} basis={p1['effective_basis']} "
+                            f"term={p1['termination_record_id']}；P2 effective_at={p2['effective_at']} "
+                            f"basis={p2['effective_basis']} term={p2['termination_record_id']}",
+                "pass": p1["effective_at"] == "2026-12-04T14:10:00+08:00"
+                        and p2["effective_at"] == "2026-12-04T13:55:00+08:00",
+            },
+            {
+                "requirement": "P2 实际退还筹码（A 丝绸×1、B 筹码×1）并留退回/收回记录",
+                "evidence": f"refunds={[(r['record_id'], r['asset'], r['qty'], r['to_player']) for r in p2['refunds']]}；"
+                            f"reclaims={[(r['id'], r['asset'], r['qty']) for r in p2['reclaims']]}",
+                "pass": p2["party_classification"]["A"]["returned_chips"].get("silk") == 1
+                        and p2["party_classification"]["B"]["returned_chips"].get("chip") == 1
+                        and len(p2["reclaims"]) == 2,
+            },
+            {
+                "requirement": "解约凭据双方可见程度不同：1 份公共 + A/B 各 1 份私有；分方重开记录可判定规程",
+                "evidence": f"credentials={[(c['credential_id'], c['visibility'], c['visible_to']) for c in p2['credentials']]}；"
+                            f"classify A={p2['party_classification']['A']['procedure']} "
+                            f"B={p2['party_classification']['B']['procedure']}；"
+                            f"P1 classify A={p1['party_classification']['A']['procedure']}",
+                "pass": all(
+                    c["visibility"] == "public" and c["visible_to"] == ["A", "B"]
+                    or c["visibility"] == "private" and c["visible_to"] in (["A"], ["B"])
+                    for c in p2["credentials"]
+                ) and p2["party_classification"]["A"]["procedure"] == "staged_escrow_refund"
+                and p2["party_classification"]["B"]["procedure"] == "staged_escrow_refund"
+                and p1["party_classification"]["A"]["procedure"] == "confirm_net_adjacent",
+            },
+            {
+                "requirement": "循环条约比较托管与同时净额交割：正常环三实现终态一致、净额仅 3 腿",
+                "evidence": "; ".join(
+                    f"{r['mode']}:{r['status']}/delivered={r['delivered_count']}/"
+                    f"deposits={r['deposit_count']}/refunds={r['refund_count']}"
+                    for r in policy_comparison["ring_matrix"] if not r["shortage"]
+                ),
+                "pass": next(r for r in policy_comparison["ring_matrix"]
+                             if r["world"] == "ring_cyclic_normal" and r["mode"] == "net")["delivered_count"] == 3
+                and policy_comparison["rule_choice"]["ring_cyclic_feasible"]["choose"] == "net",
+            },
+            {
+                "requirement": "环形部分失约（C 布匹 1/2）：失败合同 RC2 不转移半份资源，托管已收缴存原路退回",
+                "evidence": "; ".join(
+                    f"{r['mode']}:{r['status']}/zero_half={r['zero_half_ok']}/"
+                    f"failed={r['failed_contract_ids']}/refunds={r['refund_count']}"
+                    for r in policy_comparison["ring_matrix"] if r["shortage"]
+                ),
+                "pass": all(r["zero_half_ok"] and "RC2" in r["failed_contract_ids"]
+                            for r in policy_comparison["ring_matrix"] if r["shortage"]),
+            },
+            {
+                "requirement": "依据实测履约记录选择默认政策并留存 EC 双人局比较依据",
+                "evidence": f"default_profile={policy_comparison['rule_choice']['default_profile']}；"
+                            f"retained_basis=two_player_after/EC-2P-01；"
+                            f"artifact=output/policy_comparison.json",
+                "pass": policy_comparison["rule_choice"]["default_profile"] == "staged_escrow_refund"
+                        and "two_player_after" in results,
+            },
+        ])
+    return checks
 
 
 def print_summary(results, verifications, save_report, restore_check, checks, out_dir) -> None:
@@ -262,11 +379,18 @@ def main(argv=None) -> int:
 
     p_scenario = sub.add_parser("scenario", help="运行单个场景并打印结果 JSON")
     p_scenario.add_argument("key", choices=list(build_canonical_specs().keys()))
+    p_scenario.add_argument("--policy", choices=profile_ids(), default=None,
+                            help="政策画像：legacy / confirm_net_adjacent(P1) / staged_escrow_refund(P2)")
+
+    p_lab = sub.add_parser("policy-lab", help="运行政策实验室矩阵并写出 output/policy_comparison.json")
+    p_lab.add_argument("--out", default="output", help="产物目录（默认 output）")
 
     args = parser.parse_args(argv)
 
     if args.cmd == "demo":
         return cmd_demo(Path(args.out))
+    if args.cmd == "policy-lab":
+        return cmd_policy_lab(Path(args.out))
     if args.cmd == "serve":
         serve(args.host, args.port, open_browser=args.open)
         return 0
@@ -279,8 +403,15 @@ def main(argv=None) -> int:
         return 0 if report["ok"] else 1
     if args.cmd == "scenario":
         spec = build_canonical_specs()[args.key]
-        result = run_spec(spec).result()
-        print(json.dumps(summarize_result(result), ensure_ascii=False, indent=2))
+        session = run_spec(spec, policy=args.policy)
+        result = session.result()
+        projection = summarize_result(result)
+        projection["policy_id"] = session.policy_id
+        if args.key.startswith("two_player_extension"):
+            projection["party_classification"] = {
+                p: session.classify_termination_procedure(p) for p in ("A", "B")
+            }
+        print(json.dumps(projection, ensure_ascii=False, indent=2))
         return 0
     return 2
 

@@ -20,6 +20,7 @@ from .persistence import verify_binding
 MONETARY_KINDS = {
     "pledge", "withdraw_collateral", "delivery", "reversal",
     "bridge_funding", "bridge_repay",
+    "escrow_deposit", "escrow_refund",
 }
 
 
@@ -83,7 +84,11 @@ def replay_records(spec: dict, records: list[dict]) -> dict:
                 ledger.transfer(rec["original_owner"], rec["escrow"], rec["asset"], rec["qty"])
             elif kind == "withdraw_collateral":
                 ledger.transfer(rec["escrow"], rec["original_owner"], rec["asset"], rec["qty"])
-            elif kind in ("delivery", "bridge_funding", "bridge_repay"):
+            elif kind in (
+                "delivery", "bridge_funding", "bridge_repay",
+                "escrow_deposit", "escrow_refund",
+            ):
+                # 托管缴存：from=缴存方 to=托管账户；托管退回：from=托管账户 to=原主
                 ledger.transfer(rec["from_player"], rec["to_player"], rec["asset"], rec["qty"])
             elif kind == "reversal":
                 # 冲销记录的 from/to 已是退回方向
@@ -275,10 +280,21 @@ def compare_two_player(spec: dict, result: dict) -> dict:
               r.get("transferred_qty") == 0,
               f"解约记录 {r['id']} 转移量={r.get('transferred_qty')}")
 
-    # 4) 终态余额
+    # 4) 终态余额：玩家账户必须与独立推演完全一致；运行时托管账户
+    #    （如 P2 的 ESCROW_TE2）在退场/退回后必须余额全零。
+    player_ids = {p["id"] for p in spec.get("players", [])}
+    actual_player_balances = {k: v for k, v in result["balances"].items() if k in player_ids}
+    expected_player_balances = {k: v for k, v in expected["final_balances"].items() if k in player_ids}
     check("final_balances_match",
-          result["balances"] == expected["final_balances"],
-          f"复算终态={expected['final_balances']} 实测={result['balances']}")
+          actual_player_balances == expected_player_balances,
+          f"复算玩家终态={expected_player_balances} 实测={actual_player_balances}")
+    extra_accounts = {
+        k: v for k, v in result["balances"].items() if k not in player_ids
+    }
+    escrow_zero = all(all(int(q) == 0 for q in acct.values()) for acct in extra_accounts.values())
+    check("runtime_escrow_accounts_zero",
+          escrow_zero,
+          f"运行时非玩家账户终态={json.dumps(extra_accounts, ensure_ascii=False)}")
 
     # 5) 记录流重放审计
     audit = audit_records(spec, records, result["balances"])
@@ -356,9 +372,11 @@ def verify_result(spec: dict, result: dict) -> dict:
         report["record_audit"] = audit
         ring_checks = []
         for rp in result["reports"]:
-            if rp.get("mode") in ("simultaneous", "split_return") and "inventory_check" in rp:
+            if rp.get("mode") in ("simultaneous", "split_return", "net", "escrow") and "inventory_check" in rp:
                 ring_checks.append({
                     "ring_run_id": rp["ring_run_id"],
+                    "mode": rp.get("mode"),
+                    "status": rp.get("status"),
                     "inventory_passed": rp["inventory_check"]["passed"],
                     "negative_steps": rp["inventory_check"]["negative_steps"],
                 })

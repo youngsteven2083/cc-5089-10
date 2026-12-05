@@ -133,6 +133,156 @@ def _ring_players_assets():
     return players, assets
 
 
+EXT_CLAUSE = {
+    "clause_id": "EC-EXT-02",
+    "title": "双人局延长条约提前解约条款",
+    "text": (
+        "本条款适用于在原约 EC-2P-01 之上成立的延长条约：任一方在双方均同意延长后"
+        "送达反悔/解约通知。通知影响第一个截止时间不早于送达时间的结算；"
+        "若运行「一次确认再结算」政策，解约在受影响结算时点生效、生效前不发生交换；"
+        "若运行「阶段保留可撤销交换」政策，双方已缴存的交换资源在通知送达时点"
+        "原路退回，解约即时生效。两种规程均出具双方可见的公共凭据与仅当事方可见的"
+        "私有回执，已完成的原约 S1 交割不溯及、不回滚。"
+    ),
+    "rule": "first_settlement_with_cutoff_at_or_after_notice",
+}
+
+EXT_RENEDGE_KEY = "two_player_extension_renedge"
+
+
+def build_extension_renedge_spec() -> dict:
+    """验收固定局面：A 同意延长、B 随后反悔。
+
+    两种政策画像共用同一份 spec（同一 input_hash、同一前置记录序列），
+    仅在 stage_deposit / terminate_notice 之后分叉，用于同一份履约记录
+    解释两种协议的生效点与资源代价。固定时点与库存见 output/REVIEW_STEPS.md。
+    """
+    return {
+        "spec_version": "1.1",
+        "key": EXT_RENEDGE_KEY,
+        "default_policy": "confirm_net_adjacent",
+        "policy_fixture": True,
+        "title": "双人局·延长同意与一方反悔（P1/P2 生效点验收固定局）",
+        "description": (
+            "原约 TE1（晨市布匹换粮食，S1 截止 09:30、09:40 结算）已完成交割；"
+            "双方 13:40/13:45 分别同意延长 TE2（午后丝绸换筹码，S3 截止 14:00、"
+            "14:10 结算），13:50/13:51 完成阶段缴存，乙方 B 于 13:55 反悔并送达"
+            "提前解约通知。P1（一次确认再结算）把效力落在相邻 S3 的 14:10；"
+            "P2（阶段托管即时退回）在 13:55 即退回丝绸×1 与筹码×1 并即时退场。"
+        ),
+        "input_provenance": {
+            "builder": "negotreaty.scenarios.build_extension_renedge_spec",
+            "source": "内置固定练习局面（无外部数据）；时点/库存/脚本均为代码常量",
+            "anchors": {
+                "S1_cutoff": "2026-12-04T09:30:00+08:00",
+                "S1_settle": "2026-12-04T09:40:00+08:00",
+                "extension_consent_A": "2026-12-04T13:40:00+08:00",
+                "extension_consent_B": "2026-12-04T13:45:00+08:00",
+                "stage_deposit_A": "2026-12-04T13:50:00+08:00",
+                "stage_deposit_B": "2026-12-04T13:51:00+08:00",
+                "renedge_notice_B": "2026-12-04T13:55:00+08:00",
+                "S3_cutoff": "2026-12-04T14:00:00+08:00",
+                "S3_settle": "2026-12-04T14:10:00+08:00",
+            },
+        },
+        "players": _players_2p(),
+        "assets": _assets_2p(),
+        "initial_inventory": {
+            "A": {"cloth": 2, "silk": 1},
+            "B": {"grain": 2, "chip": 1},
+        },
+        "accounts": [],
+        "treaties": [
+            {
+                "id": "TE1",
+                "title": "原约·晨市布匹换粮食（期限 P1）",
+                "parties": ["A", "B"],
+                "period": "P1",
+                "terms": [
+                    {"id": "TE1-L1", "from": "A", "to": "B", "asset": "cloth", "qty": 2},
+                    {"id": "TE1-L2", "from": "B", "to": "A", "asset": "grain", "qty": 2},
+                ],
+                "early_termination": deepcopy(EC_CLAUSE),
+            },
+            {
+                "id": "TE2",
+                "title": "延长约·午后丝绸换筹码（延长期限 P3）",
+                "parties": ["A", "B"],
+                "period": "P3",
+                "extension_of": "TE1",
+                "terms": [
+                    {"id": "TE2-L1", "from": "A", "to": "B", "asset": "silk", "qty": 1},
+                    {"id": "TE2-L2", "from": "B", "to": "A", "asset": "chip", "qty": 1},
+                ],
+                "early_termination": deepcopy(EXT_CLAUSE),
+            },
+        ],
+        "settlements": [
+            {
+                "id": "S1", "period": "P1", "round": 1,
+                "cutoff_time": "2026-12-04T09:30:00+08:00",
+                "settle_time": "2026-12-04T09:40:00+08:00",
+                "treaty_ids": ["TE1"],
+            },
+            {
+                "id": "S3", "period": "P3", "round": 3,
+                "cutoff_time": "2026-12-04T14:00:00+08:00",
+                "settle_time": "2026-12-04T14:10:00+08:00",
+                "treaty_ids": ["TE2"],
+            },
+        ],
+        "script": [
+            {"action": "sign", "treaty": "TE1", "player": "A", "time": "2026-12-04T09:05:00+08:00"},
+            {"action": "sign", "treaty": "TE1", "player": "B", "time": "2026-12-04T09:06:00+08:00"},
+            {"action": "settle", "settlement": "S1", "time": "2026-12-04T09:40:00+08:00"},
+            {"action": "extension_consent", "treaty": "TE2", "player": "A", "time": "2026-12-04T13:40:00+08:00"},
+            {"action": "extension_consent", "treaty": "TE2", "player": "B", "time": "2026-12-04T13:45:00+08:00"},
+            {"action": "stage_deposit", "treaty": "TE2", "player": "A", "time": "2026-12-04T13:50:00+08:00"},
+            {"action": "stage_deposit", "treaty": "TE2", "player": "B", "time": "2026-12-04T13:51:00+08:00"},
+            {"action": "terminate_notice", "treaty": "TE2", "by": "B",
+             "time": "2026-12-04T13:55:00+08:00", "reason": "extension_renedge"},
+            {"action": "settle", "settlement": "S3", "time": "2026-12-04T14:10:00+08:00"},
+        ],
+    }
+
+
+def build_ring_world_spec(shortage: bool = False) -> dict:
+    """政策实验室用的固定环世界（质押 COL1 后运行净额/托管/同时净额三种实现）。
+
+    shortage=True 时丙方布匹仅 1（RC2 需 2，缺 1），对应“环形交易一方缺货”。
+    """
+    players, assets = _ring_players_assets()
+    key = "policy_lab_ring_shortage" if shortage else "policy_lab_ring_normal"
+    return {
+        "spec_version": "1.1",
+        "key": key,
+        "policy_fixture": True,
+        "title": "政策实验室环世界·" + ("一方缺货（C 布匹 1/2）" if shortage else "正常最小三环"),
+        "description": "同一 R1 环与同一库存，分别用 simultaneous/net/escrow 三种交割实现实测。",
+        "input_provenance": {
+            "builder": "negotreaty.scenarios.build_ring_world_spec",
+            "source": "内置固定练习局面（无外部数据）",
+            "shortage_cloth_C": 1 if shortage else 2,
+        },
+        "players": players,
+        "assets": assets,
+        "initial_inventory": {
+            "A": {"silk": 2},
+            "B": {"grain": 2},
+            "C": {"cloth": 1 if shortage else 2},
+            "D": {"chip": 2},
+        },
+        "accounts": [{"id": "ESCROW_D", "name": "丁方抵押托管账户"}],
+        "treaties": [],
+        "settlements": [],
+        "rings": [_ring_def()],
+        "collateral": _collateral_def(),
+        "script": [
+            {"action": "pledge_collateral", "collateral": "COL1", "time": "2026-12-04T11:00:00+08:00"},
+        ],
+    }
+
+
 def _ring_def():
     return {
         "id": "R1",
@@ -266,6 +416,7 @@ def build_canonical_specs() -> dict[str, dict]:
     specs = {
         "two_player_after": build_two_player_spec("after"),
         "two_player_before": build_two_player_spec("before"),
+        EXT_RENEDGE_KEY: build_extension_renedge_spec(),
         "ring_simultaneous": build_ring_spec("ring_simultaneous"),
         "ring_split_collateral": build_ring_spec("ring_split_collateral"),
         "ring_split_deadlock": build_ring_spec("ring_split_deadlock"),
@@ -302,6 +453,18 @@ def summarize_result(result: dict) -> dict:
                 "affected_settlement": r.get("affected_settlement"),
                 "failed_contract_transferred": r.get("failed_contract_transferred"),
                 "reverses_record_id": r.get("reverses_record_id"),
+                "policy_id": r.get("policy_id"),
+                "effective_at": r.get("effective_at"),
+                "effective_basis": r.get("effective_basis"),
+                "procedure": r.get("procedure"),
+                "credential_id": r.get("credential_id"),
+                "visibility": r.get("visibility"),
+                "visible_to": r.get("visible_to"),
+                "consent_player": r.get("consent_player"),
+                "extension_of": r.get("extension_of"),
+                "escrow": r.get("escrow"),
+                "revocable": r.get("revocable"),
+                "reason": r.get("reason"),
             }
             for r in result["records"]
         ],
@@ -326,6 +489,10 @@ def summarize_result(result: dict) -> dict:
                 "rollback_count": len(rp.get("rollbacks", [])),
                 "failed_contracts": rp.get("failed_contracts", []),
                 "inventory_passed": (rp.get("inventory_check") or {}).get("passed"),
+                "escrow_account": rp.get("escrow_account"),
+                "deposit_count": len(rp.get("deposits", []) or []),
+                "refund_count": len(rp.get("refunds", []) or []),
+                "net_legs": len((rp.get("netting") or {}).get("net_legs", []) or []),
             }
             for rp in result["reports"]
         ],

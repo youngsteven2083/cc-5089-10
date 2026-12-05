@@ -1,7 +1,7 @@
 {
   "format": "negotreaty-save",
   "format_version": 1,
-  "saved_at": "2026-12-04T16:54:07+08:00",
+  "saved_at": "2026-12-05T08:16:47+08:00",
   "scenario_key": "two_player_after",
   "scenario_title": "双人局·相邻期限条约与提前解约（截止后送达）",
   "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
@@ -390,14 +390,14 @@
         "owner_player": "A",
         "owner_name": "甲方·林砚",
         "public_time": "2026-12-04T10:10:00+08:00",
-        "title": "提前解约生效于 S2：《午约·丝绸换筹码（相邻生效期限 P2）》待履行交换条件取消，不发生交割",
+        "title": "提前解约生效于 S2（10:10）：《午约·丝绸换筹码（相邻生效期限 P2）》待履行交换条件取消，不发生交割",
         "input_hash": "sha256:af7e815bbbe0c1598a7e80c1ccba7d87785e9917b8cf94c85bc3c44844ca74f7",
         "treaty_id": "T2",
         "settlement_id": "S2",
         "affected_settlement": "S2",
         "notice_id": "NTC-001",
         "transferred_qty": 0,
-        "record_digest": "sha256:09853f74d48408632ab2565620647ad5661255de9475eca1ae20abac6d2bb8b8"
+        "record_digest": "sha256:76b56930460268f8f12c007bc76ed5041a958f5a8b9d29307b444bceeee35f79"
       }
     ],
     "notices": [
@@ -407,7 +407,8 @@
         "by": "A",
         "time": "2026-12-04T09:35:00+08:00",
         "resolved_settlement": "S2",
-        "rule": "first_settlement_with_cutoff_at_or_after_notice"
+        "rule": "first_settlement_with_cutoff_at_or_after_notice",
+        "reason": null
       }
     ],
     "treaty_state": {
@@ -416,6 +417,7 @@
           "A": "2026-12-04T09:05:00+08:00",
           "B": "2026-12-04T09:06:00+08:00"
         },
+        "consents": {},
         "committed": true,
         "committed_at": "2026-12-04T09:06:00+08:00",
         "status": "executed"
@@ -425,6 +427,7 @@
           "A": "2026-12-04T09:07:00+08:00",
           "B": "2026-12-04T09:08:00+08:00"
         },
+        "consents": {},
         "committed": true,
         "committed_at": "2026-12-04T09:08:00+08:00",
         "status": "terminated"
@@ -531,7 +534,8 @@
         ],
         "reclaims": [],
         "breach_ids": [],
-        "terminated": false
+        "terminated": false,
+        "early_exit_at": null
       },
       "S2": {
         "settlement_id": "S2",
@@ -541,11 +545,17 @@
         "delivered": [],
         "reclaims": [],
         "breach_ids": [],
-        "terminated": true
+        "terminated": true,
+        "early_exit_at": null
       }
     },
     "ring_run_count": 0,
     "session_terminated_at": "S2",
-    "reclaim_seq": 0
+    "reclaim_seq": 0,
+    "credential_seq": 0,
+    "staged": {},
+    "early_exits": {},
+    "account_names": {},
+    "policy_id": "legacy"
   }
 }
